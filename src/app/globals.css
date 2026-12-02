@@ -1,3 +1,327 @@
-@import "tailwindcss";
-@import "../styles/sketch.css";
-@import "../styles/mobile.css";
+/* Style: C colours + A fonts. Off-white, black only; dashed perception boxes with inverted black chips. */
+:root {
+  --paper: #f6f6f3;
+  --ink: #0e0e0e;
+  --night-bg: #0b0b0c;
+  --night-ink: #ecece8;
+  --night: 0; /* 0 day ... 1 night, set by the scene from the scroll */
+  --gutter: clamp(16px, 3vw, 48px);
+  /* THE TYPE SCALE (JJ 2026-11-30: subtle, no poster-size type, one clear hierarchy on every page). Every font size on
+     the site comes from these steps; do not write a raw px size in a rule. Steps, largest first:
+       display  hero words, page titles (one per screen at most)
+       h1       section heads on the side pages, the one big status word (SENTINEL verdict), headline stats
+       h2       station titles on the main page, hub options
+       h3       entry / project / card titles, small stats
+       lead     intro lines and lead paragraphs
+       body     running text
+       small    secondary text, card text, captions
+       label    mono uppercase labels, nav, meta lines, links, buttons
+       micro    chips, tags, detection-box labels, fine print
+     Ratio: about 1.2 (minor third) from the 15 px body upward: 15, 18, 22, (26, 31), 36, 45, ..., 120. Every fluid step
+     reaches its top size at the same width (1714 px, where 7vw = 120 px), so the steps keep their ratio on all screens.
+     Each step has one line height (--lh-*) and one tracking (--ls-*); use them with the size. Weights: display, h1, h2,
+     h3 = 800 (--f-display); lead, body, small = 400 (500 only for the one line under a display title); label, micro =
+     400 mono uppercase. Phones change only --t-label (below); print changes the steps in pages.css. */
+  --t-display: clamp(44px, 7vw, 120px);
+  --t-h1: clamp(28px, 2.625vw, 45px);
+  --t-h2: clamp(22px, 2.1vw, 36px);
+  --t-h3: clamp(18px, 1.28vw, 22px);
+  --t-lead: clamp(16px, 1.05vw, 18px);
+  --t-body: 15px;
+  --t-small: 13px;
+  --t-label: 11px;
+  --t-micro: 10px;
+  --t-icon: 18px;   /* arrow and close glyphs (not text) */
+  --lh-display: 0.86; --ls-display: calc(-0.024em + 1px);
+  --lh-h1: 0.9;       --ls-h1: -0.04em;
+  --lh-h2: 0.95;      --ls-h2: -0.035em;
+  --lh-h3: 1.05;      --ls-h3: -0.03em;
+  --lh-lead: 1.4;     --ls-lead: -0.005em;
+  --lh-body: 1.5;
+  --lh-small: 1.5;
+  --lh-label: 1.5;    --ls-label: 0.06em;
+  --lh-micro: 1.2;    --ls-micro: 0.06em;
+}
+/* phones: 11 px mono labels are too small to read and tap; one step up (still under the 13 px small step) */
+@media (max-width: 720px) { :root { --t-label: 12px; } }
+* { box-sizing: border-box; }
+/* no orphans: headings balance their lines; a paragraph never ends on one lone word */
+h1, h2, h3, .opt b, .sn-word, .meta, .chips { text-wrap: balance; }
+p, li, figcaption, .part-text { text-wrap: pretty; }
+/* prevent click-and-drag text selection across the whole site */
+html, body, body * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font-family: var(--f-text), system-ui, sans-serif; font-size: var(--t-body); line-height: var(--lh-body); -webkit-font-smoothing: antialiased; }
+.mono { font-family: var(--f-mono), monospace; text-transform: uppercase; letter-spacing: var(--ls-label); }
+
+.scene { position: fixed !important; inset: 0; z-index: 0; }
+
+.top {
+  position: fixed; top: 20px; left: var(--gutter); right: var(--gutter); z-index: 5;
+  display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: center; mix-blend-mode: difference; color: #fff;
+}
+/* (on the 12 columns: the name on column 1, the links from column 9, both left aligned) */
+.top .name { grid-column: 1 / 7; justify-self: start; }
+.top nav { grid-column: 8 / -1; justify-self: end; }   /* (JJ: the links further right, out to the page edge) */
+.top .name { font-family: var(--f-display); font-weight: 500; font-size: var(--t-body); line-height: normal; }   /* (the bar keeps the font's own line box) */
+.top nav { display: flex; gap: 22px; font-size: var(--t-label); line-height: var(--lh-label); }
+.top nav a { cursor: pointer; }
+
+main { position: relative; z-index: 2; pointer-events: none; }
+main section { position: absolute; left: 0; right: 0; }
+main a, main .panel { pointer-events: auto; }
+
+/* hero (JJ 2026-11-30: no "& AI" pushed to the right edge, no poster-size type): "Robotics" and "& AI" stacked and left
+   aligned, then the line under them. Size: the display step of the type scale. */
+.hero .huge {
+  position: sticky; top: 14vh; margin: 0 var(--gutter); font-family: var(--f-display); font-weight: 800;
+  font-size: var(--t-display); line-height: var(--lh-display); letter-spacing: var(--ls-display); display: flex; flex-direction: column;
+  align-items: flex-start; mix-blend-mode: multiply;
+}
+/* the line under the two words: normal text, not the display type */
+.hero .huge .hero-line {
+  font-family: var(--f-text); font-weight: 500; font-size: var(--t-lead); letter-spacing: var(--ls-lead); line-height: var(--lh-lead);
+  margin: 0.9em 0 0.4em 0.06em; align-self: flex-start;
+}
+.hero-foot { position: sticky; top: calc(100vh - 44px); margin: 0 var(--gutter); font-size: var(--t-label); line-height: var(--lh-label); }
+
+/* stations: text in columns 1-4 */
+.station .panel {
+  position: sticky; top: 22vh; margin-left: var(--gutter); width: min(30vw, 420px);
+  color: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink));
+}
+.meta { font-size: var(--t-label); line-height: var(--lh-label); margin: 0 0 14px; }
+.station h2 { font-family: var(--f-display); font-weight: 800; font-size: var(--t-h2); line-height: var(--lh-h2); letter-spacing: var(--ls-h2); margin: 0 0 18px; }
+.body { font-size: var(--t-body); line-height: var(--lh-body); margin: 0 0 18px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); }
+.chips span { border: 1px solid currentColor; padding: 4px 7px; opacity: 0.7; }
+
+/* hub: the four destinations in the bottom row of the 12-column grid (3 columns each); big targets */
+.hub-opts {
+  position: fixed; left: var(--gutter); right: var(--gutter); bottom: 46px; top: auto; z-index: 2;
+  display: grid; grid-template-columns: repeat(4, 1fr); opacity: 0; visibility: hidden;
+}
+.opt {
+  position: relative; min-height: max(17vh, 120px); padding: 14px 16px 16px; border-top: 2px solid var(--ink);
+  border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+  display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; color: inherit; text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+.opt:first-child { border-left: 0; }
+.opt span { font-size: var(--t-label); line-height: var(--lh-label); }
+.opt b { font-family: var(--f-display); font-weight: 800; font-size: var(--t-h2); letter-spacing: var(--ls-h2); line-height: var(--lh-h2); }
+.opt i { position: absolute; right: 16px; top: 12px; font-style: normal; font-size: var(--t-icon); line-height: normal; transition: transform 0.25s ease; }
+.opt:hover, .opt:focus-visible { background: var(--ink); color: var(--paper); outline: none; }
+.opt:hover i, .opt:focus-visible i { transform: translateY(4px); }
+
+/* the click: a copy of the block (black, as when hovered) grows over the whole screen and turns to paper (the tank drives into it), then the next page
+   fades in from the same paper */
+.go-cover {
+  position: fixed; z-index: 60; box-sizing: border-box; padding: 14px 16px 16px; background: var(--ink); color: var(--paper);
+  border-top: 2px solid var(--ink); display: flex; flex-direction: column; justify-content: space-between; pointer-events: none;
+  transition: left 0.75s cubic-bezier(0.7, 0, 0.2, 1), top 0.75s cubic-bezier(0.7, 0, 0.2, 1), width 0.75s cubic-bezier(0.7, 0, 0.2, 1),
+    height 0.75s cubic-bezier(0.7, 0, 0.2, 1), border-color 0.5s ease 0.3s, background-color 0.55s ease 0.15s, color 0.3s ease;
+}
+.go-cover span { font-family: var(--f-mono); font-size: var(--t-label); line-height: var(--lh-label); }
+.go-cover b { font-family: var(--f-display); font-weight: 800; font-size: var(--t-h2); letter-spacing: var(--ls-h2); line-height: var(--lh-h2); transition: opacity 0.3s ease 0.45s; }
+.go-cover i { display: none; }
+.go-cover.is-open { left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; border-color: transparent; background: var(--paper); }
+.go-cover.is-open b, .go-cover.is-open span { opacity: 0; }
+body { animation: page-in 0.6s ease both; }
+@keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+
+/* hero: the drive pad (touch screens only) and the key hint */
+.hero-foot b { font-weight: 400; background: var(--ink); color: var(--paper); padding: 1px 5px; }
+.hero-pad { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .hero-pad {
+    display: grid; position: fixed; right: 16px; bottom: 56px; z-index: 6; grid-template-columns: repeat(3, 52px);
+    grid-template-rows: repeat(2, 52px); gap: 6px; touch-action: none; opacity: 0; visibility: hidden;
+  }
+  .hero-pad button { pointer-events: auto; font: inherit; font-size: var(--t-icon); line-height: normal; background: color-mix(in srgb, var(--paper) 80%, transparent); border: 1px solid var(--ink); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
+  .hero-pad button:active { background: var(--ink); color: var(--paper); }
+  .pad-f { grid-column: 2; grid-row: 1; } .pad-l { grid-column: 1; grid-row: 2; } .pad-b { grid-column: 2; grid-row: 2; } .pad-r { grid-column: 3; grid-row: 2; }
+  .hero-foot b { display: none; }
+}
+
+/* P-02: the card of a tapped part: opens in the middle, moved by its top bar (--dx, --dy). The place is set with
+   `translate` (not `transform`), so the pop of a new card (`scale`, PartCard.tsx) grows about the card's own
+   transform-origin and does not move the card. */
+.part-card {
+  position: fixed; left: 50%; top: 50%; z-index: 7; width: min(360px, calc(100vw - 32px)); padding: 0 16px 16px;
+  /* frosted glass (JJ): the page and the tank show through, blurred */
+  background: color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  backdrop-filter: blur(14px) saturate(1.2); border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
+  opacity: 0; pointer-events: none;
+  translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px) + 12px);
+  transition: opacity 0.25s ease, translate 0.25s ease; box-shadow: 0 18px 50px rgba(14, 14, 14, 0.12);
+}
+/* (it fades in fast, so the pop of a new card is seen) */
+.part-card.is-open { opacity: 1; translate: calc(-50% + var(--dx, 0px)) calc(-50% + var(--dy, 0px)); pointer-events: auto; transition: opacity 0.1s ease-out, translate 0.25s ease; }
+.part-card.is-dragging { transition: opacity 0.25s ease; }
+/* opened by the mouse over a part: beside the pointer, follows it, takes no clicks, no close button. It fades in
+   in 0.08 s and out in 0.05 s (when the pointer leaves the part, the card goes at once). The pop grows from the
+   side next to the pointer (--ox). */
+.part-card.is-hover { left: 0; top: 0; translate: var(--px, 0px) var(--py, 0px); transform-origin: var(--ox, 0%) 30%; transition: opacity 0.05s linear; }
+.part-card.is-hover.is-open { pointer-events: none; transition: opacity 0.08s ease-out; }
+.part-card.is-hover .part-bar button { visibility: hidden; }
+.part-bar {
+  display: flex; justify-content: space-between; align-items: center; margin: 0 -16px 10px; padding: 8px 10px 8px 16px;
+  border-bottom: 1px solid var(--ink); font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); cursor: move; touch-action: none;
+  /* black, the same as the label chips of the detection boxes (.pchip) */
+  background: var(--ink); color: var(--paper);
+}
+.part-bar button { background: none; border: 0; font-size: var(--t-icon); line-height: 1; cursor: pointer; color: inherit; padding: 0 4px; }
+.part-view { display: block; width: 100%; height: 190px; margin-bottom: 8px; }
+.part-card h3 { font-family: var(--f-display); font-weight: 800; font-size: var(--t-h3); letter-spacing: var(--ls-h3); line-height: var(--lh-h3); margin: 0 0 8px; }
+.part-text { font-size: var(--t-small); line-height: var(--lh-small); margin: 0 0 8px; }
+.part-facts { list-style: none; padding: 0; margin: 0; font-size: var(--t-small); line-height: var(--lh-small); }
+.part-facts li::before { content: "– "; }
+.part-card code { font-family: var(--f-mono); font-size: 0.92em; letter-spacing: 0; background: color-mix(in srgb, var(--ink) 7%, transparent); padding: 0 3px; }
+@media (max-width: 720px) { .part-view { height: 140px; } }
+
+/* loader */
+.loader { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; padding: 24px var(--gutter); transition: opacity 0.6s ease; cursor: pointer; }
+.loader-out { opacity: 0; pointer-events: none; }
+.loader-log { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); font-size: var(--t-label); line-height: 1.9; text-transform: none; }
+.loader-log p { margin: 0; }
+
+/* phone: 3D in the top part, text below */
+@media (max-width: 720px) {
+  .top nav { display: none; }
+  .station .panel { top: 58vh; width: auto; margin-right: var(--gutter); background: color-mix(in srgb, var(--paper) calc((1 - var(--night)) * 92%), var(--night-bg) ); padding: 14px; }
+  .hub-opts { grid-template-columns: repeat(2, 1fr); bottom: 30px; }
+  .opt { min-height: 84px; padding: 10px 12px; }
+  .opt:nth-child(3) { border-left: 0; }
+}
+
+/* shared emphasis for [[key phrases]] */
+.nw { white-space: nowrap; }   /* (a hyphenated word kept whole: components/Rich.tsx) */
+mark.em { background: none; color: inherit; }
+.top a { color: inherit; text-decoration: none; }
+.top nav a[aria-current="page"] { text-decoration: underline; text-underline-offset: 4px; }
+
+/* station actions */
+.actions { display: flex; gap: 6px; margin-top: 18px; font-size: var(--t-label); line-height: var(--lh-label); }
+.actions button { font: inherit; letter-spacing: inherit; text-transform: inherit; background: none; color: inherit; border: 1px solid currentColor; padding: 9px 12px; cursor: pointer; }
+.actions button:hover, .actions button:focus-visible { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+/* perception boxes over the 3D scene */
+.perception { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.pbox { position: absolute; left: 0; top: 0; border: 1px dashed var(--ink); opacity: 0; transition: opacity 0.25s ease; will-change: transform, width, height; }
+.pchip { position: absolute; left: -1px; top: -19px; font-family: var(--f-mono); font-size: var(--t-micro); letter-spacing: var(--ls-micro); text-transform: uppercase; white-space: nowrap; background: var(--ink); color: var(--paper); padding: 3px 6px; line-height: var(--lh-micro); }
+.perception-dark .pbox { border-color: var(--night-ink); }
+.perception-dark .pchip { background: var(--night-ink); color: var(--night-bg); }
+
+/* panel extras */
+.scene canvas { touch-action: pan-y; }
+.actions { flex-wrap: wrap; align-items: center; }
+.actions button[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.is-dark .actions button[aria-pressed="true"], .is-dark .actions button:hover { background: var(--night-ink); color: var(--night-bg); border-color: var(--night-ink); }
+.hint { margin: 18px 0 0; font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); opacity: 0.6; }
+.links { display: flex; gap: 16px; margin-top: 16px; font-size: var(--t-label); line-height: var(--lh-label); }
+.links a { color: inherit; text-underline-offset: 4px; }
+.note-tip { position: fixed; left: 0; top: 0; z-index: 4; pointer-events: none; font-family: var(--f-mono); font-size: var(--t-micro); letter-spacing: var(--ls-micro); line-height: var(--lh-micro); text-transform: uppercase; background: var(--ink); color: var(--paper); padding: 3px 6px; opacity: 0; white-space: nowrap; }
+.loader-foot { display: flex; justify-content: space-between; font-size: var(--t-label); line-height: var(--lh-label); margin-top: auto; }
+
+/* panels are fixed to the screen; the page script fades each one over its own scroll window (data-from / data-to) */
+.station .panel { position: fixed; top: 21vh; left: 0; z-index: 2; opacity: 0; visibility: hidden; will-change: opacity, transform; }
+@media (max-width: 720px) {
+  .station .panel {
+    top: auto; bottom: 10px; left: 0; right: 0; width: auto; margin: 0 10px; max-height: 44vh; overflow-y: auto;
+    padding: 14px 14px 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+    background: color-mix(in srgb, var(--paper) calc((1 - var(--night)) * 94%), var(--night-bg));
+  }
+  .station h2 { margin-bottom: 10px; }
+  .station .meta { margin-bottom: 8px; }
+  .station .body { margin-bottom: 10px; }
+    .loader-foot { flex-direction: column; gap: 4px; }
+}
+
+/* P-03 SENTINEL: sensor tiles and the verdict. At T.camDrop the camera turns off: the 3D view goes off like an old
+   monitor, and the screen shows electrical noise and CAM 0 / NO SIGNAL (the old camera button's animation). */
+.sn-glitch { position: fixed; inset: 0; z-index: 1; width: 100%; height: 100%; pointer-events: none; }
+.sn-hud { position: fixed; inset: 0; z-index: 2; pointer-events: none; opacity: 0; visibility: hidden; color: var(--night-ink); }
+.sn-tiles { position: absolute; right: var(--gutter); top: 74px; display: flex; gap: 8px; font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); }
+.sn-tile {
+  width: 150px; border: 1px dashed color-mix(in srgb, var(--night-ink) 45%, transparent); padding: 7px 8px 8px;
+  opacity: 0.4; transition: opacity 0.25s ease;
+}
+.sn-tile.is-on { opacity: 1; border-style: solid; }
+.sn-tile span { display: block; margin-bottom: 6px; }
+.sn-tile canvas { display: block; width: 100%; height: 34px; }
+.sn-cam { display: block; height: 34px; line-height: 34px; font-weight: 400; }
+.sn-verdict { position: absolute; right: var(--gutter); bottom: 6vh; text-align: right; }
+.sn-word { margin: 0; font-family: var(--f-display); font-weight: 800; font-size: var(--t-h1); line-height: var(--lh-h1); letter-spacing: var(--ls-h1); }
+.sn-word.stamp { animation: sn-stamp 0.45s cubic-bezier(0.2, 0.9, 0.2, 1); }
+@keyframes sn-stamp { from { transform: scale(1.12); opacity: 0; filter: blur(6px); } to { transform: none; opacity: 1; filter: none; } }
+.sn-p { display: block; font-size: var(--t-label); line-height: var(--lh-label); margin-top: 10px; opacity: 0.8; }
+.sn-static { position: absolute; inset: 0; opacity: 0; transition: opacity 0.2s ease; background: #050505; }
+.sn-static canvas { width: 100%; height: 100%; image-rendering: pixelated; opacity: 0.22; }
+.sn-static p { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; margin: 0; font-size: var(--t-small); letter-spacing: 0.18em; animation: sn-blink 1s steps(2) infinite; }
+.sn-hud.is-off .sn-static { opacity: 1; transition: none; }   /* at once, at the drop */
+@keyframes sn-blink { 50% { opacity: 0.25; } }
+/* the CRT: the picture collapses to a bright line, then a dot, then nothing; on again it opens back up. Only clip-path
+   and filter: a transform would change the canvas's measured size and break the renderer. crt-gone: off at once (at the drop, straight to
+   NO SIGNAL; and scrolling back up from the day into the flat run). */
+html.cam-off, html.cam-off body { background: #050505; }
+.scene.crt-on { animation: crt-on 0.4s cubic-bezier(0.1, 0.6, 0.3, 1); }
+.scene.crt-gone { clip-path: inset(50% 50% 50% 50%); }
+@keyframes crt-on {
+  0% { clip-path: inset(49.8% 47% 49.8% 47%); filter: brightness(5); }
+  40% { clip-path: inset(49.8% 0 49.8% 0); filter: brightness(3); }
+  100% { clip-path: inset(0 0 0 0); filter: none; }
+}
+@media (max-width: 720px) {
+  .sn-tiles { top: 52px; left: 10px; right: 10px; }
+  .sn-tile { flex: 1; width: auto; padding: 5px 6px; }
+  .sn-tile canvas, .sn-cam { height: 24px; line-height: 24px; }
+  .sn-verdict { bottom: auto; top: 128px; right: 12px; }
+}
+
+/* THE FLAT RUN (components/FlatRun.tsx): after the camera turns off, one flat 2D screen: it comes on like an old
+   monitor as the ST Engineering waterfall (in the picture column), then dives into one drone burst until its colour
+   fills the screen, and goes in one frame (a hard cut to the 3D day). The canvases cover the whole screen (the
+   dive zooms past the column). */
+.flat { position: fixed; inset: 0; z-index: 1; visibility: hidden; background: var(--night-bg); pointer-events: none; overflow: hidden; }
+.flat-rf { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+
+/* scroll help: the start-screen marker (also the "scroll to go on" flash) and the chapter rail on the right */
+.scroll-cue {
+  position: fixed; right: var(--gutter); bottom: 18px; z-index: 6; transform: translateY(8px); display: flex; flex-direction: row;
+  align-items: flex-end; gap: 10px; font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); opacity: 0; pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease;
+}
+.scroll-cue.is-on { opacity: 1; transform: none; }
+@media (hover: none) and (pointer: coarse) { .scroll-cue { right: auto; left: 16px; bottom: 64px; } }
+.scroll-cue { color: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink)); }
+.scroll-cue.is-nudge span {
+  padding: 3px 7px; background: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink));
+  color: color-mix(in srgb, var(--paper) calc((1 - var(--night)) * 100%), var(--night-bg));
+}
+.scroll-cue i { position: relative; width: 1px; height: 34px; background: color-mix(in srgb, currentColor 25%, transparent); overflow: hidden; }
+.scroll-cue i::after { content: ""; position: absolute; left: -1.5px; top: -6px; width: 4px; height: 6px; background: currentColor; animation: cue-run 1.5s cubic-bezier(0.6, 0, 0.3, 1) infinite; }
+@keyframes cue-run { to { transform: translateY(46px); } }
+.scroll-rail {
+  position: fixed; right: 14px; top: 33vh; height: 34vh; width: 1px; z-index: 5; pointer-events: none;
+  background: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 22%), color-mix(in srgb, var(--night-ink) 30%, transparent));
+}
+.scroll-rail b { position: absolute; left: -3px; width: 7px; height: 1px; background: currentColor; opacity: 0.5; color: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink)); }
+.scroll-dot-wrap { position: absolute; left: 0; top: 0; width: 1px; height: 100%; }
+.scroll-dot { position: absolute; left: -2.5px; top: -3px; width: 6px; height: 6px; border-radius: 50%; background: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink)); }
+@media (max-width: 720px) { .scroll-rail { display: none; } }
+
+/* P-02 hint: the mouse points at parts, a finger taps them */
+.hint-tap { display: none; }
+@media (hover: none) { .hint-hover { display: none; } .hint-tap { display: inline; } }
+
+/* the site cursor: a 16 px translucent black dot (Carine's cursor, black), OS-drawn so it never lags;
+   switches to a light dot on dark chapters and the dark photo dialog; hidden while the /creative lens is on. */
+:root {
+  --cur: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='8' fill='%230e0e0e' fill-opacity='0.55'/%3E%3C/svg%3E") 9 9, auto;
+  --cur-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18'%3E%3Ccircle cx='9' cy='9' r='8' fill='%23ecece8' fill-opacity='0.55'/%3E%3C/svg%3E") 9 9, auto;
+}
+@media (hover: hover) and (pointer: fine) {
+  html, html * { cursor: var(--cur) !important; }
+  html.is-night, html.is-night *, html.cam-off, html.cam-off *, .cr-view-top, .cr-view-top * { cursor: var(--cur-light) !important; }
+  html.lens-on, html.lens-on * { cursor: none !important; }
+}

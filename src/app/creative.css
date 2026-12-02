@@ -1,0 +1,143 @@
+/* /creative (src/app/creative/page.tsx; components/pages/PhotoViews.tsx, PhotoWall.tsx): the page head, then the wall
+   of all items (Kavieng's archive) with its magnifier and read line; from its entrance on, the page is one fixed
+   screen with a paper frame (veil, way back, pages, contact links); the large view. Sizes only from the --t-* steps. */
+
+.cr-facts { margin-top: 14px !important; }
+
+/* the wall: full bleed (out of the page's side padding); the same space above it as above the list on /projects */
+.cr-car { margin: clamp(80px, 12vh, 140px) calc(-1 * var(--gutter)) 0; }
+/* the film plays, muted, over its poster while the pointer is on it (PhotoWall makes the video) */
+.cw-tile video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.only-touch { display: none; }
+@media (hover: none) { .only-touch { display: inline; } }
+
+/* ── the wall: Kavieng's archive, one screen high, moving up by itself (PhotoWall.tsx). From its entrance on the page
+   stays at it (html.cr-locked: no page scroll; the wheel and the finger move the wall). Hide the scrollbar on
+   /creative from the start so locking scroll never shifts the viewport width or the ring's position. ── */
+html:has(.cr-page) { scrollbar-width: none; }
+html:has(.cr-page)::-webkit-scrollbar { display: none; }
+html.cr-locked, html.cr-locked body { overflow: hidden; overscroll-behavior: none; }
+html.cr-locked .cw-stage { touch-action: none; }
+.cw-pin { position: relative; height: 100svh; }
+.cw-sticky { position: relative; height: 100%; overflow: hidden; }
+.cw-stage {
+  position: absolute; inset: 0; overflow: hidden; perspective: 1120px; perspective-origin: 50% 50%;
+  touch-action: pan-y; -webkit-user-select: none; user-select: none; outline: none;
+}
+.cw-stage:focus-visible { outline: 1px dashed var(--ink); outline-offset: -4px; }
+.cw-tile {
+  position: absolute; left: 50%; top: 50%; margin: 0; padding: 0; border: 0; overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper)); visibility: hidden; backface-visibility: hidden;
+  contain: layout style paint; -webkit-tap-highlight-color: transparent;
+}
+.cw-tile.is-vis { will-change: transform, opacity; }
+.cw-tile img {
+  display: block; width: 100%; height: 100%; object-fit: cover; -webkit-user-drag: none; pointer-events: none;
+}
+/* the chips (film, Clayducation) and the hover label: --cs (PhotoWall.tsx) scales them back up against the
+   perspective, so they show at the micro size on screen */
+.cw-chip, .cw-label {
+  position: absolute; left: 6px; background: var(--ink); color: var(--paper); padding: 3px 6px; white-space: nowrap;
+  font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); max-width: calc((100% - 12px) / var(--cs, 1));
+  overflow: hidden; text-overflow: ellipsis; transform: scale(var(--cs, 1));
+}
+.cw-chip { top: 6px; transform-origin: 0 0; }
+/* the set of the tile under the pointer (Kavieng's tile label: in 0.2 s) */
+.cw-label { bottom: 6px; transform-origin: 0 100%; opacity: 0; transition: opacity 0.2s ease; }
+.cw-tile.is-hot .cw-label { opacity: 1; }
+/* mouse: grey until the pointer is on the tile (Kavieng: 0.36 s, cubic-bezier(.16, 1, .3, 1)) */
+@media (hover: hover) and (pointer: fine) {
+  .cw-tile img, .cw-tile video { filter: grayscale(1); transition: filter 0.36s cubic-bezier(0.16, 1, 0.3, 1); }
+  .cw-tile.is-hot img, .cw-tile.is-hot video { filter: none; }
+}
+/* the lens: one canvas over the whole pinned screen, above the bar (it is clear outside the lens, no pointer events) */
+.cw-lens { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 5; pointer-events: none; }
+/* the entry (Kavieng's loader text): what is inside; it fades in 0.35 s at the entrance */
+.cw-entry { position: absolute; inset: 0; z-index: 4; pointer-events: none; transition: opacity 0.35s cubic-bezier(0.165, 0.84, 0.44, 1); }
+.cw-entry-k { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); white-space: nowrap; }
+.cw-pin.is-in .cw-entry { opacity: 0; }
+/* the read line at the foot of the wall (Kavieng: focus, depth), over the veil; it fades in at 1.85 s (0.42 s) */
+.cw-bar {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; margin: 0 !important; padding: 12px var(--gutter) 18px;
+  align-items: baseline; opacity: 0; pointer-events: none; transition: opacity 0.42s cubic-bezier(0.165, 0.84, 0.44, 1) 1.85s;
+}
+/* (the read line takes no pointer: the contact links under it stay clickable) */
+.cw-pin.is-in .cw-bar { opacity: 1; }
+.cw-read-set { grid-column: 1 / 7; }
+
+/* the frame of the fixed wall screen (page.tsx): a paper veil over the top, the foot and the left edge (the middle
+   stays clear), and on it the page chip, the way back and the phone nav; it fades in with the read line */
+.cr-veil {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0; transition: opacity 0.6s ease 1.2s;
+  background:
+    linear-gradient(to bottom, var(--paper) 0, color-mix(in srgb, var(--paper) 80%, transparent) 90px, transparent 220px),
+    linear-gradient(to top, var(--paper) 0, color-mix(in srgb, var(--paper) 80%, transparent) 60px, transparent 170px),
+    linear-gradient(to right, color-mix(in srgb, var(--paper) 88%, transparent) 0, transparent min(30vw, 460px));
+}
+.cr-ui { position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0; transition: opacity 0.42s cubic-bezier(0.165, 0.84, 0.44, 1) 1.85s; }
+.cw-pin.is-in .cr-veil, .cw-pin.is-in .cr-ui { opacity: 1; }
+.cr-ui-tl { position: absolute; left: var(--gutter); top: 84px; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; }
+.cr-ui-tl > p, .cr-ui-nav a { pointer-events: auto; }
+.cw-pin:not(.is-in) .cr-ui * { pointer-events: none !important; }
+.cr-ui-quiet { opacity: 0.55; }
+.cr-ui-nav { display: none; }
+.cr-page .pg-contact { background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+@media (max-width: 700px) { .cw-stage { perspective: 780px; } }
+/* ── the mini window (centered dialog; composite-only animations for steady 60+ fps) ── */
+html.cr-view-open { overflow: hidden; }
+.cr-view {
+  position: fixed; inset: 0; margin: auto; padding: 0; border: 1px solid var(--ink);
+  width: fit-content; height: fit-content;
+  max-width: min(760px, calc(100vw - 32px)); max-height: min(82dvh, 760px);
+  background: var(--paper); color: var(--ink); overflow: hidden;
+  box-shadow: 0 24px 64px rgba(14, 14, 14, 0.24);
+  will-change: transform, opacity; contain: layout style;
+}
+.cr-view[open] { display: flex; }
+.cr-view::backdrop { background: rgba(14, 14, 14, 0.46); will-change: opacity; }
+.cr-view .mono { font-size: var(--t-label); line-height: var(--lh-label); letter-spacing: var(--ls-label); }
+.cr-view :focus-visible { outline: 1px dashed var(--paper); outline-offset: 2px; }
+.cr-view-box { display: grid; grid-template-rows: auto minmax(0, 1fr); width: 100%; max-height: min(82dvh, 760px); }
+.cr-view-top {
+  display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  padding: 8px 10px 8px 14px; margin: 0; background: var(--ink); color: var(--paper);
+  border-bottom: 1px solid var(--ink);
+}
+.cr-view-close {
+  background: none; border: 0; color: inherit; font: inherit; font-size: var(--t-icon); line-height: 1;
+  padding: 4px 8px; min-width: 36px; min-height: 36px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.cr-view-close:hover { background: color-mix(in srgb, var(--paper) 16%, transparent); }
+.cr-view-fig { margin: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 14px; }
+.cr-view-media { position: relative; line-height: 0; }
+.cr-view-thumb, .cr-view-fig video { max-width: min(730px, calc(100vw - 60px)); max-height: calc(min(82dvh, 760px) - 84px); width: auto; height: auto; object-fit: contain; display: block; }
+.cr-view-full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
+/* Clayducation: one line and its link under the picture */
+.cr-view-cap { max-width: 56ch; text-align: center; font-size: var(--t-small); line-height: var(--lh-small); margin: 0; }
+.cr-view-cap a { color: inherit; margin-left: 8px; }
+@media (prefers-reduced-motion: no-preference) {
+  .cr-view[open] { animation: cr-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .cr-view[open]::backdrop { animation: cr-bg-in 220ms cubic-bezier(0.22, 1, 0.36, 1) both; }
+  .cr-view.is-closing { animation: cr-out 180ms cubic-bezier(0.4, 0, 0.2, 1) both; pointer-events: none; }
+  .cr-view.is-closing::backdrop { animation: cr-bg-out 180ms cubic-bezier(0.4, 0, 0.2, 1) both; }
+}
+@keyframes cr-in { from { opacity: 0; transform: translate3d(0, 8px, 0) scale(0.95); } to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } }
+@keyframes cr-out { from { opacity: 1; transform: translate3d(0, 0, 0) scale(1); } to { opacity: 0; transform: translate3d(0, 6px, 0) scale(0.96); } }
+@keyframes cr-bg-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cr-bg-out { from { opacity: 1; } to { opacity: 0; } }
+
+@media (max-width: 720px) {
+  /* phones: the page links under the site bar, the way back under them, the read line above the fixed contact links */
+  .cr-ui-nav { display: flex; position: absolute; left: var(--gutter); right: var(--gutter); top: 50px; gap: 0 18px; flex-wrap: wrap; }
+  .cr-ui-nav a, .cr-ui-tl a { display: inline-flex; align-items: center; min-height: 44px; }
+  .cr-ui-nav a[aria-current="page"] { text-decoration-thickness: 2px; }
+  .cr-ui-tl { top: 96px; gap: 0; }
+  .cw-bar { bottom: 52px; padding-bottom: 6px; }
+  .cr-page .pg-contact { background: color-mix(in srgb, var(--paper) 94%, transparent); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .cw-read-set { grid-column: 1 / -1; }
+  .cr-view-fig { padding: 10px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cr-view *, .cw-tile img { animation: none !important; transition: none !important; }
+}

@@ -1,61 +1,96 @@
 import type { Metadata } from "next";
-import { Nav } from "@/components/Sketch";
-import { T } from "@/components/Tape";
-import { person } from "@/content/site";
+import Rich from "@/components/Rich";
+import Shell, { PageHead, SectionHead } from "@/components/pages/Shell";
 import { resume } from "@/content/resume";
+import { person } from "@/content/site";
+import "../pages.css";
 
-export const metadata: Metadata = { title: "Resume" };
-
-const SECTIONS = ["profile", "skills", "experience", "projects", "education", "more"];
+export const metadata: Metadata = {
+  title: "Resume / Juen Jie Tay",
+  description: "Resume of Juen Jie Tay: robotics, embodied AI and computer vision. Final-year EEE student at NTU.",
+};
 
 type Item = { title: string; org: string; when: string; points: string[] };
 
-function Entry({ item }: { item: Item }) {
+function Entry({ it }: { it: Item }) {
   return (
-    <div className="res-item">
-      <h3>{item.title}</h3>
-      <div className="res-meta"><span>{item.org}</span><span>{item.when}</span></div>
-      <ul>{item.points.map((p) => <li key={p}><T>{p}</T></li>)}</ul>
-    </div>
+    <article className="rv-entry">
+      <div className="rv-entry-head">
+        <h3><Rich text={it.title} /></h3>
+        <p className="mono rv-when">{it.when}</p>
+      </div>
+      <p className="rv-org">{it.org}</p>
+      <ul>{it.points.map((p) => <li key={p}><Rich text={p} /></li>)}</ul>
+    </article>
+  );
+}
+
+function Block({ n, label, children }: { n: string; label: string; children: React.ReactNode }) {
+  return (
+    <section className="rv-block g12" aria-labelledby={`rv-${n}`}>
+      <SectionHead n={Number(n)} title={label} id={`rv-${n}`} />
+      <div className="rv-body">{children}</div>
+    </section>
   );
 }
 
 export default function ResumePage() {
   return (
-    <>
-      <Nav here="resume" />
-      <main>
-        <div className="res">
-          <header className="res-top">
-            <h1><mark>{person.name}</mark></h1>
-            <p>{resume.headline}. Singapore.</p>
-          </header>
-        <article className="res-sheet">
+    <Shell here="/resume">
+      <PageHead
+        index="02"
+        meta="Resume / Singapore"
+        title="Resume"
+        lead={
+          <>
+            <p className="rv-headline">{person.name}</p>
+            <p>{resume.headline}.</p>
+            <div className="rv-actions">
+              <a className="mono btn-inv" href={person.resumePdf} download>PDF ↓</a>
+              <p className="mono rv-contact">
+                <a href={`mailto:${person.email}`}>{person.email}</a>
+                <a href={person.github} target="_blank" rel="noreferrer">GitHub ↗</a>
+                <a href={person.linkedin} target="_blank" rel="noreferrer">LinkedIn ↗</a>
+                <a href={person.knowledge} target="_blank" rel="noreferrer">Notes site ↗</a>
+              </p>
+            </div>
+          </>
+        }
+      />
 
-          <section className="res-sec" id="profile"><h2>Profile</h2><p><T>{resume.profile}</T></p></section>
-          <section className="res-sec" id="skills">
-            <h2>Skills</h2>
-            <dl>{resume.skills.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          </section>
-          <section className="res-sec" id="experience"><h2>Experience</h2><div>{resume.experience.map((e) => <Entry key={e.title} item={e} />)}</div></section>
-          <section className="res-sec" id="projects"><h2>Projects</h2><div>{resume.projects.map((e) => <Entry key={e.title} item={e} />)}</div></section>
-          <section className="res-sec" id="education"><h2>Education</h2><div><Entry item={resume.education} /></div></section>
-          <section className="res-sec" id="more">
-            <h2>More</h2>
-            <dl>{resume.more.map(([k, v]) => <div key={k} style={{ display: "contents" }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-          </section>
-        </article>
-        <aside className="res-note">
-          <b>contact</b>
-          <p><a href={`mailto:${person.email}`}>{person.email}</a></p>
-          <p><a href={person.linkedin} target="_blank" rel="noreferrer">linkedin</a>, <a href={person.github} target="_blank" rel="noreferrer">github</a>, <a href={person.knowledge} target="_blank" rel="noreferrer">knowledge space</a></p>
-          <b>file</b>
-          <p><a href={person.resumePdf} target="_blank" rel="noreferrer">[ open the pdf ]</a></p>
-          <b>on this page</b>
-          <ol className="leaders">{SECTIONS.map((x) => <li key={x}><a href={`#${x}`}><span>{x}</span></a></li>)}</ol>
-        </aside>
-        </div>
-      </main>
-    </>
+      <div className="rv">
+        <Block n="01" label="Profile">
+          <p className="rv-profile"><Rich text={resume.profile} /></p>
+        </Block>
+
+        <Block n="02" label="Skills">
+          <dl className="rv-skills">
+            {resume.skills.map(([k, v]) => (
+              <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </Block>
+
+        <Block n="03" label="Experience">
+          {resume.experience.map((it) => <Entry key={it.title} it={it} />)}
+        </Block>
+
+        <Block n="04" label="Projects">
+          {resume.projects.map((it) => <Entry key={it.title} it={it} />)}
+        </Block>
+
+        <Block n="05" label="Education">
+          <Entry it={resume.education} />
+        </Block>
+
+        <Block n="06" label="More">
+          <dl className="rv-skills rv-more">
+            {resume.more.map(([k, v]) => (
+              <div key={k}><dt className="mono">{k}</dt><dd>{v}</dd></div>
+            ))}
+          </dl>
+        </Block>
+      </div>
+    </Shell>
   );
 }

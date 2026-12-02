@@ -1,25 +1,34 @@
 import type { Metadata } from "next";
-import { DM_Mono, Space_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const text = DM_Mono({ subsets: ["latin"], weight: ["300", "400", "500"], variable: "--font-text" });
-const head = Space_Grotesk({ subsets: ["latin"], weight: ["500"], variable: "--font-head" });
+// one typeface for the whole site: Host Grotesk (JJ, 2026-11-29), served by the site itself (no build-time download
+// from Google Fonts). The three variables stay, so the display, text and label styles keep their own weights and sizes.
+const display = localFont({ variable: "--f-display", display: "swap", src: [
+  { path: "./fonts/host-grotesk-latin-500-normal.woff2", weight: "500" },
+  { path: "./fonts/host-grotesk-latin-800-normal.woff2", weight: "800" },
+] });
+const text = localFont({ variable: "--f-text", display: "swap", src: [
+  { path: "./fonts/host-grotesk-latin-400-normal.woff2", weight: "400" },
+  { path: "./fonts/host-grotesk-latin-500-normal.woff2", weight: "500" },
+] });
+const mono = localFont({ variable: "--f-mono", display: "swap", src: [
+  { path: "./fonts/host-grotesk-latin-400-normal.woff2", weight: "400" },
+  { path: "./fonts/host-grotesk-latin-600-normal.woff2", weight: "600" },
+] });
 
 export const metadata: Metadata = {
-  title: { default: "Juen Jie Tay, robotics and AI", template: "%s | Juen Jie Tay" },
-  description: "Juen Jie Tay builds embodied AI for real robots: a UR5e VLA comparison, an autonomous tank and RF drone detection.",
+  metadataBase: new URL("https://jjietay.github.io"),
+  title: { default: "Juen Jie Tay / Robotics & AI", template: "%s / Juen Jie Tay" },
+  description: "Juen Jie Tay builds robots that see, plan and move: a tracked ROS 2 robot, UR5e manipulation with vision-language-action models, and drone detection from camera, RF and audio.",
+  openGraph: { type: "website", url: "/", title: "Juen Jie Tay / Robotics & AI", description: "Robots that see, plan and move.", images: [{ url: "/og.jpg", width: 1200, height: 630 }] },
+  twitter: { card: "summary_large_image", images: ["/og.jpg"] },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${text.variable} ${head.variable}`}>
-      <body>
-        {/* The filter that gives lines their hand-drawn wobble. */}
-        <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden="true">
-          <filter id="wob"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="7" /></filter>
-        </svg>
-        {children}
-      </body>
+    <html lang="en" className={`${display.variable} ${text.variable} ${mono.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }
