@@ -194,7 +194,9 @@ export default function FlatRun({ progress }: { progress: React.RefObject<number
         bctx.stroke();
         bctx.globalAlpha = k * (d.missed ? 0.35 : 1);
         const [lx, ly] = pt(x, yy);
-        bctx.fillText(d.missed ? "MISSED / UNDER WI-FI" : live.band === "2.4" ? "DRONE / FHSS" : "DRONE / VIDEO LINK", Math.round(lx), Math.round(ly) - 4);
+        const label = d.missed ? "MISSED / UNDER WI-FI" : live.band === "2.4" ? "DRONE / FHSS" : "DRONE / VIDEO LINK";
+        // (the label stays on the screen when its box runs off the right edge)
+        bctx.fillText(label, Math.round(Math.max(4, Math.min(lx, W - 4 - bctx.measureText(label).width))), Math.round(ly) - 4);
       }
       bctx.globalAlpha = 1;
     };

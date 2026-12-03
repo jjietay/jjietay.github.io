@@ -364,18 +364,20 @@ const Tank = forwardRef<TankHandle, { progress: React.RefObject<number>; arm: Re
     let y = 0, carried: THREE.Matrix4 | null = null;
 
     if (t < T.cut) {
-      // HERO: the visitor drives (W A S D / arrows / the pad): skid steer, with a little inertia
+      // HERO: the visitor drives (W A S D / arrows / the phone joystick): skid steer, with a little inertia
       const h = s.hero, d = live.drive;
       if (!s.wasHero) { h.x = HERO.x; h.z = HERO.z; h.th = Math.PI / 2; h.v = 0; h.w = 0; s.left = false; s.base = null; }
       s.wasHero = true;
       if (t < T.heroOut) {
         if (s.base) { s.base = null; h.v = 0; h.w = 0; }      // back from the way out: drive on from where it is
         const k = 1 - Math.exp(-dt * 6);
-        h.v += ((Number(d.f) - Number(d.b)) * 0.42 - h.v) * k;
+        const fwd = THREE.MathUtils.clamp(Number(d.f) - Number(d.b) + live.stick.y, -1, 1);
+        const turn = THREE.MathUtils.clamp(Number(d.l) - Number(d.r) - live.stick.x, -1, 1);
+        h.v += (fwd * 0.42 - h.v) * k;
         // reversing (S without W) steers like a car in reverse (JJ): A and D turn the other way, so A + S swings the
-        // back of the tank to the left
-        const rev = d.b && !d.f ? -1 : 1;
-        h.w += ((Number(d.l) - Number(d.r)) * 1.9 * rev - h.w) * k;
+        // back of the tank to the left (the joystick only below a small dead band, so the turn does not flip at the centre line)
+        const rev = fwd < -0.15 ? -1 : 1;
+        h.w += (turn * 1.9 * rev - h.w) * k;
         h.th += h.w * dt;
         h.x += Math.cos(h.th) * h.v * dt; h.z -= Math.sin(h.th) * h.v * dt;
         if (!s.left && Math.hypot(h.x - HERO.x, h.z - HERO.z) > HERO.r) { s.left = true; live.onLeaveHero?.(); }

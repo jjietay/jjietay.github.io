@@ -9,10 +9,10 @@
 // Between keys the camera eases; on top of that a damped follow removes jitter. While a text panel is on screen the
 // view is shifted so the subject sits in columns 5-12 (desktop) or in the top half (phone); "lift" also moves it up
 // (desktop).
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { CHASE, groundY, HERO, PLACE, poseAt, STATION, STEP, T } from "./motion";
+import { burst, CHASE, groundY, HERO, PLACE, poseAt, STATION, STEP, T } from "./motion";
 import { live } from "./live";
 import { cs, droneAt, SENSOR_CAM } from "./droneFlight";
 
@@ -143,6 +143,18 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
   const { camera, size } = useThree();
   const cur = useRef<{ pos: THREE.Vector3; look: THREE.Vector3; up: THREE.Vector3; fov: number; shift: number; lift: number } | null>(null);
   const prev = useRef(0);
+  // phone: top of the P-02 text panel (fixed at the bottom; its height depends on the text), measured on resize
+  const p02Top = useRef(0);
+  // phone start screen: the free band between the title (sticky: its css top + height) and the joystick (fixed)
+  const heroBand = useRef<[number, number] | null>(null);
+  useEffect(() => {
+    const m = () => {
+      p02Top.current = document.querySelector('[data-panel="p02"]')?.getBoundingClientRect().top ?? size.height * 0.6;
+      const h1 = document.querySelector<HTMLElement>(".hero .huge"), pad = document.querySelector(".hero-pad")?.getBoundingClientRect();
+      heroBand.current = h1 && pad?.height ? [parseFloat(getComputedStyle(h1).top) + h1.offsetHeight, pad.top] : null;
+    };
+    m(); document.fonts?.ready.then(m);
+  }, [size.width, size.height]);
   useFrame((state, dtRaw) => {
     const dt = Math.min(0.05, dtRaw);
     const t = progress.current ?? 0;
@@ -180,11 +192,32 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
     // phone: the portrait view is narrow, so a look point ahead of the subject puts the tank at the screen edge;
     // pull the look point part of the way to the tank (desktop keeps the shot as written)
     const lock = droneLock(t);
-    if (size.width < 720 && t >= T.cut) { const pose = poseAt(t); want.look.lerp(new THREE.Vector3(pose.x, 0.08, pose.z), 0.35 * (1 - lock)); }
+    if (size.width < 720 && t >= T.cut) { const pose = poseAt(t); want.look.lerp(new THREE.Vector3(pose.x, 0.08, pose.z), (0.6 - 0.25 * burst(t)) * (1 - lock)); }   // (0.35 in P-02's burst: its fit below was measured with it)
     // narrow screens: step back on the hero area, and at the hub so the tank fits above the options
-    if (size.width / size.height < 0.9 && (t > T.hubArrive - 0.4 || heroTop > 0)) {
+    // (phone start screen: the circle's size fits the band between the title and the joystick, 36 px clear of each)
+    const band = size.width < 720 && heroTop > 0 ? heroBand.current : null;
+    if (band) {
+      const r = Math.min((band[1] - band[0]) / 2 - 36, size.width / 2 - 40);
+      const dist = (HERO.r * size.height / 2) / (Math.tan(THREE.MathUtils.degToRad(30 * 1.35) / 2) * r);
+      want.pos.sub(want.look).multiplyScalar(1 + (dist / (3.4 + STEP.h) - 1) * heroTop).add(want.look);
+    } else if (size.width / size.height < 0.9 && (t > T.hubArrive - 0.4 || heroTop > 0)) {
       const u = t < T.cut ? heroTop : Math.min(1, (t - (T.hubArrive - 0.4)) / 0.4);
       want.pos.sub(want.look).multiplyScalar(1 + 0.45 * u).add(want.look);
+    }
+    // phone, along the route: step back 30 % (the portrait view is narrow, so the close shots cut the tank at the
+    // edges); eased in after the hero, and handed over to the P-02 fit, SENTINEL's drone lock and the hub's own step back
+    if (size.width < 720 && t > T.cut) {
+      const hubU = THREE.MathUtils.clamp((t - (T.hubArrive - 0.4)) / 0.4, 0, 1);
+      const f = 0.3 * THREE.MathUtils.smoothstep(t, T.cut, 1.4) * (1 - lock) * (1 - hubU) * (1 - burst(t));
+      want.pos.sub(want.look).multiplyScalar(1 + f).add(want.look);
+    }
+    // phone, P-02 exploded view: step back until the parts fit between the top bar (44 px) and the text panel. At full
+    // burst the parts need about 0.63 x 0.52 screen heights, and sit 4 % of the width left of the middle (measured
+    // 2026-12-03 on 390 x 844, 375 x 667 and 360 x 640)
+    const bu = size.width < 720 ? burst(t) : 0;
+    if (bu > 0) {
+      const s = Math.min(1, (p02Top.current - 52) / (0.63 * size.height), (size.width - 2 * 24) / (0.52 * size.height));
+      want.pos.sub(want.look).multiplyScalar(1 + (1 / s - 1) * bu).add(want.look);
     }
     if (!cur.current) cur.current = { pos: want.pos.clone(), look: want.look.clone(), up: want.up.clone(), fov: want.fov, shift: want.shift, lift: want.lift };
     // the 3D scene starts again after the flat run (FlatRun.tsx): the camera starts on its new shot at once
@@ -204,7 +237,14 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
     // shift the view: subject to the right of the text (desktop) or into the top part (phone)
     // (phone, SENTINEL's drone track: "lift" puts the drone lower and a little to the right, below the verdict, with
     // the tank in view at the left)
-    if (phone) cam.setViewOffset(size.width, size.height, -size.width * c.lift * 1.7, size.height * (c.shift * 1.3 - c.lift), size.width, size.height);
+    // (short phones: while lift is on, the drone stays at least 290 px down, so its box label stays under the verdict)
+    if (phone) {
+      const oy = size.height * (c.shift * 1.3 - c.lift), cap = size.height / 2 - 290;
+      let y = c.lift > 0 && oy > cap ? oy + (cap - oy) * Math.min(1, c.lift / 0.07) : oy;
+      if (bu > 0) y += (size.height / 2 - (44 + p02Top.current) / 2 - y) * bu;   // (P-02: the parts in the middle of the free space)
+      if (band) y += (size.height / 2 - (band[0] + band[1]) / 2) * heroTop;        // (start screen: the circle in the middle of its band)
+      cam.setViewOffset(size.width, size.height, -size.width * (c.lift * 1.7 + 0.04 * bu), y, size.width, size.height);
+    }
     else cam.setViewOffset(size.width, size.height, -size.width * c.shift, size.height * c.lift, size.width, size.height);
     cam.updateProjectionMatrix();
     live.focus.x = size.width / 2 - (cam.view?.offsetX ?? 0); live.focus.y = size.height / 2 - (cam.view?.offsetY ?? 0);

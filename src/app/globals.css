@@ -21,7 +21,7 @@
      reaches its top size at the same width (1714 px, where 7vw = 120 px), so the steps keep their ratio on all screens.
      Each step has one line height (--lh-*) and one tracking (--ls-*); use them with the size. Weights: display, h1, h2,
      h3 = 800 (--f-display); lead, body, small = 400 (500 only for the one line under a display title); label, micro =
-     400 mono uppercase. Phones change only --t-label (below); print changes the steps in pages.css. */
+     400 mono uppercase. Phones have their own smaller steps (below); print changes the steps in pages.css. */
   --t-display: clamp(44px, 7vw, 120px);
   --t-h1: clamp(28px, 2.625vw, 45px);
   --t-h2: clamp(22px, 2.1vw, 36px);
@@ -42,8 +42,15 @@
   --lh-label: 1.5;    --ls-label: 0.06em;
   --lh-micro: 1.2;    --ls-micro: 0.06em;
 }
-/* phones: 11 px mono labels are too small to read and tap; one step up (still under the 13 px small step) */
-@media (max-width: 720px) { :root { --t-label: 12px; } }
+/* phones (JJ 2026-12-03): every step about 15 % smaller than the desktop minimum (the screen felt crowded, and the
+   story panels had to scroll on short screens), and more empty space at the screen edges than 3vw gives */
+@media (max-width: 720px) {
+  :root {
+    --gutter: 24px;
+    --t-display: 36px; --t-h1: 24px; --t-h2: 19px; --t-h3: 16px; --t-lead: 14px;
+    --t-body: 13px; --t-small: 12px; --t-label: 10.5px; --t-micro: 9px; --t-icon: 16px;
+  }
+}
 * { box-sizing: border-box; }
 /* no orphans: headings balance their lines; a paragraph never ends on one lone word */
 h1, h2, h3, .opt b, .sn-word, .meta, .chips { text-wrap: balance; }
@@ -130,17 +137,17 @@ main a, main .panel { pointer-events: auto; }
 body { animation: page-in 0.6s ease both; }
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* hero: the drive pad (touch screens only) and the key hint */
+/* hero: the joystick (touch screens only: a circle with a dot, HeroPad.tsx) and the key hint */
 .hero-foot b { font-weight: 400; background: var(--ink); color: var(--paper); padding: 1px 5px; }
 .hero-pad { display: none; }
 @media (hover: none) and (pointer: coarse) {
   .hero-pad {
-    display: grid; position: fixed; right: 16px; bottom: 56px; z-index: 6; grid-template-columns: repeat(3, 52px);
-    grid-template-rows: repeat(2, 52px); gap: 6px; touch-action: none; opacity: 0; visibility: hidden;
+    display: grid; place-items: center; position: fixed; left: calc(50% - 52px); bottom: 76px; z-index: 6; width: 104px; height: 104px;
+    border-radius: 50%; border: 1px solid var(--ink); background: color-mix(in srgb, var(--paper) 80%, transparent);
+    pointer-events: auto; touch-action: none; opacity: 0; visibility: hidden;
   }
-  .hero-pad button { pointer-events: auto; font: inherit; font-size: var(--t-icon); line-height: normal; background: color-mix(in srgb, var(--paper) 80%, transparent); border: 1px solid var(--ink); color: var(--ink); user-select: none; -webkit-user-select: none; touch-action: none; }
-  .hero-pad button:active { background: var(--ink); color: var(--paper); }
-  .pad-f { grid-column: 2; grid-row: 1; } .pad-l { grid-column: 1; grid-row: 2; } .pad-b { grid-column: 2; grid-row: 2; } .pad-r { grid-column: 3; grid-row: 2; }
+  .hero-pad span { width: 36px; height: 36px; border-radius: 50%; background: var(--ink); pointer-events: none; transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+  .hero-pad.is-held span { transition: none; }   /* (follows the finger at once; eases back to the centre on release) */
   .hero-foot b { display: none; }
 }
 
@@ -148,7 +155,7 @@ body { animation: page-in 0.6s ease both; }
    `translate` (not `transform`), so the pop of a new card (`scale`, PartCard.tsx) grows about the card's own
    transform-origin and does not move the card. */
 .part-card {
-  position: fixed; left: 50%; top: 50%; z-index: 7; width: min(360px, calc(100vw - 32px)); padding: 0 16px 16px;
+  position: fixed; left: 50%; top: 50%; z-index: 7; width: min(360px, calc(100vw - 2 * var(--gutter))); padding: 0 16px 16px;
   /* frosted glass (JJ): the page and the tank show through, blurred */
   background: color-mix(in srgb, var(--paper) 62%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.2);
   backdrop-filter: blur(14px) saturate(1.2); border: 1px solid color-mix(in srgb, var(--ink) 55%, transparent);
@@ -183,13 +190,12 @@ body { animation: page-in 0.6s ease both; }
 /* loader */
 .loader { position: fixed; inset: 0; z-index: 50; background: var(--paper); display: flex; flex-direction: column; justify-content: space-between; padding: 24px var(--gutter); transition: opacity 0.6s ease; cursor: pointer; }
 .loader-out { opacity: 0; pointer-events: none; }
-.loader-log { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 32px)); font-size: var(--t-label); line-height: 1.9; text-transform: none; }
+.loader-log { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(420px, calc(100vw - 2 * var(--gutter))); font-size: var(--t-label); line-height: 1.9; text-transform: none; }
 .loader-log p { margin: 0; }
 
 /* phone: 3D in the top part, text below */
 @media (max-width: 720px) {
   .top nav { display: none; }
-  .station .panel { top: 58vh; width: auto; margin-right: var(--gutter); background: color-mix(in srgb, var(--paper) calc((1 - var(--night)) * 92%), var(--night-bg) ); padding: 14px; }
   .hub-opts { grid-template-columns: repeat(2, 1fr); bottom: 30px; }
   .opt { min-height: 84px; padding: 10px 12px; }
   .opt:nth-child(3) { border-left: 0; }
@@ -228,10 +234,11 @@ mark.em { background: none; color: inherit; }
 .station .panel { position: fixed; top: 21vh; left: 0; z-index: 2; opacity: 0; visibility: hidden; will-change: opacity, transform; }
 @media (max-width: 720px) {
   .station .panel {
-    top: auto; bottom: 10px; left: 0; right: 0; width: auto; margin: 0 10px; max-height: 44vh; overflow-y: auto;
+    top: auto; bottom: var(--gutter); left: 0; right: 0; width: auto; margin: 0 var(--gutter);
     padding: 14px 14px 12px; border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
     background: color-mix(in srgb, var(--paper) calc((1 - var(--night)) * 94%), var(--night-bg));
   }
+  main { z-index: 4; }   /* the text panels over the perception boxes (z 3): no dashed line across the text */
   .station h2 { margin-bottom: 10px; }
   .station .meta { margin-bottom: 8px; }
   .station .body { margin-bottom: 10px; }
@@ -273,10 +280,10 @@ html.cam-off, html.cam-off body { background: #050505; }
   100% { clip-path: inset(0 0 0 0); filter: none; }
 }
 @media (max-width: 720px) {
-  .sn-tiles { top: 52px; left: 10px; right: 10px; }
+  .sn-tiles { top: 52px; left: var(--gutter); right: var(--gutter); }
   .sn-tile { flex: 1; width: auto; padding: 5px 6px; }
   .sn-tile canvas, .sn-cam { height: 24px; line-height: 24px; }
-  .sn-verdict { bottom: auto; top: 128px; right: 12px; }
+  .sn-verdict { bottom: auto; top: 128px; right: var(--gutter); }
 }
 
 /* THE FLAT RUN (components/FlatRun.tsx): after the camera turns off, one flat 2D screen: it comes on like an old
@@ -292,7 +299,7 @@ html.cam-off, html.cam-off body { background: #050505; }
   align-items: flex-end; gap: 10px; font-size: var(--t-micro); line-height: var(--lh-micro); letter-spacing: var(--ls-micro); opacity: 0; pointer-events: none; transition: opacity 0.35s ease, transform 0.35s ease;
 }
 .scroll-cue.is-on { opacity: 1; transform: none; }
-@media (hover: none) and (pointer: coarse) { .scroll-cue { right: auto; left: 16px; bottom: 64px; } }
+@media (hover: none) and (pointer: coarse) { .scroll-cue { right: auto; left: var(--gutter); bottom: 64px; } }
 .scroll-cue { color: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink)); }
 .scroll-cue.is-nudge span {
   padding: 3px 7px; background: color-mix(in srgb, var(--ink) calc((1 - var(--night)) * 100%), var(--night-ink));

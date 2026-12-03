@@ -26,6 +26,8 @@ export const live = {
   warp: null as null | import("./scrollmap").Warp,
   /** hero: the drive keys held now (forward, back, left, right) */
   drive: { f: false, b: false, l: false, r: false },
+  /** hero on a phone: the joystick (HeroPad.tsx), -1..1 each: x = right, y = forward */
+  stick: { x: 0, y: 0 },
   /** hero: set by the page; the tank calls it when it leaves the circle */
   onLeaveHero: null as null | (() => void),
   /** time (performance.now) a drive key was pressed where driving does nothing: the scroll cue flashes */

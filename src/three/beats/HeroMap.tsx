@@ -1,5 +1,5 @@
 "use client";
-// HERO: the drive area. Seen straight from above on the plain floor: a dashed circle round the start, and the lines
+// HERO: the drive area. Seen straight from above on the plain floor: a dashed circle round the start (no ticks), and the lines
 // the tank's tracks leave as the visitor drives it (W A S D). The contour map was removed (too busy). Driving out of
 // the circle plays the way out to the first project (Tank.tsx calls live.onLeaveHero).
 import { useMemo, useRef } from "react";
@@ -15,12 +15,11 @@ precision highp float;
 varying vec2 vP; uniform float uR; uniform float uTime; uniform float uFade;
 void main() {
   vec2 p = vP;
-  // the circle round the start: dashed, with a short tick every 30 degrees (no map: JJ found it too busy)
+  // the circle round the start: dashed only (no map, no ticks round it: JJ found them too busy)
   float r = length(p);
   float ang = atan(p.y, p.x);
   float ring = (1.0 - smoothstep(0.004, 0.007, abs(r - uR))) * step(0.5, fract(ang * 24.0 / 6.2832 - uTime * 0.05));
-  float tick = (1.0 - smoothstep(0.002, 0.004, abs(r - uR - 0.03))) * step(0.97, fract(ang * 12.0 / 6.2832 + 0.015));
-  float a = max(ring, tick) * 0.85 * uFade;
+  float a = ring * 0.85 * uFade;
   if (a < 0.01) discard;
   gl_FragColor = vec4(0.055, 0.055, 0.055, a);
 }`;

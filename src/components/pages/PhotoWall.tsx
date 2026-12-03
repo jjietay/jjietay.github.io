@@ -2,10 +2,10 @@
 // /creative, the WALL: the archive wall of kaviengcreative.com (its code, main-C5DSeFRy.js, read and measured
 // 2026-11-30), on paper, that moves BY ITSELF (JJ: Kavieng's own wall does not; here it always does).
 //   Wall      a grid of tiles on the inside of a curved surface (a cylinder each way: radius X across, radius Y down),
-//             through a CSS perspective, looping endlessly up and down. The columns that fit (9 at 1920 px, 3 on a
+//             through a CSS perspective, looping endlessly up and down. The columns that fit (9 at 1920 px, 5 on a
 //             phone) hold the shuffled items row by row, with one spare column each side (repeats); as many rows as
-//             the items need. The columns never move sideways. Cell width clamp(0.3 W, 340, 470) (phones, W <= 700:
-//             clamp(0.78 W, 260, 315)), gaps 24 / 6 px (14 / 5); radius X max(1.9 W, 2200) (max(4.1 W, 1450)), radius
+//             the items need. The columns never move sideways. Cell width clamp(0.305 W, 340, 520) (phones, W <= 700:
+//             clamp(0.36 W, 120, 160): JJ 2026-12-03, smaller tiles, 5 columns), gaps 36 / 24 px (12 / 9); radius X max(1.9 W, 2200) (max(4.1 W, 1450)), radius
 //             Y max(1.25 H, 980) (max(0.94 H, 700)); depth -820 px (-610), far 3100 (2350); perspective 1120 px (780);
 //             tiles turn rotateX(-vertical angle) rotateY(-0.42 x horizontal angle); fade clamp(1 - (|z| - 340) /
 //             (far - 340), 0.12, 1) x clamp((-z - 75) / 150, 0, 1). (Kavieng also blurs by depth; not here: each change
@@ -141,9 +141,9 @@ export default function PhotoWall({ shots, onFocus, onOpen, ctl, frame }: ViewPr
     const dss = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a), 0, 1); return (6 * t * (1 - t)) / (b - a); };
     const layout = () => {
       W = el.clientWidth; Hb = el.clientHeight; sm = W <= 700;
-      cw = sm ? clamp(Math.round(W * 0.68), 240, 310) : clamp(Math.round(W * 0.305), 340, 520);
+      cw = sm ? clamp(Math.round(W * 0.36), 120, 160) : clamp(Math.round(W * 0.305), 340, 520);
       ch = Math.round(cw * 1.25);
-      gx = sm ? 20 : 36; gy = sm ? 14 : 24;
+      gx = sm ? 12 : 36; gy = sm ? 9 : 24;
       base = sm ? -610 : -820;
       P = parseFloat(getComputedStyle(el).perspective) || (sm ? 780 : 1120);
       q0 = P / (P - base);

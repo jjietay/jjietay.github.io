@@ -16,6 +16,7 @@ export type Target = {
 };
 
 const CHIP_H = 18, EDGE = 4, GAP = 2;   // phone chips: height (micro step, 3 px padding), screen edge margin, gap
+const TOP = 44;                          // phone chips stay below the site name in the top bar
 const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
 
 function screenBox(objs: THREE.Object3D[], cam: THREE.Camera, w: number, h: number, cache: WeakMap<THREE.Object3D, THREE.Box3>) {
@@ -106,7 +107,7 @@ export default function Perception({ targets, progress, dark }: { targets: Targe
     const done: { x: number; y: number; w: number }[] = [];
     for (const c of placed) {
       const x = Math.min(Math.max(c.x, EDGE), size.width - EDGE - c.w);
-      let y = Math.max(c.y, EDGE);
+      let y = Math.max(c.y, TOP);
       for (let k = 0, moved = true; moved && k < 8; k++) {
         moved = false;
         for (const d of done) {
