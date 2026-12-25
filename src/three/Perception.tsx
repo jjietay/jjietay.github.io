@@ -20,7 +20,7 @@ const TOP = 44;                          // phone chips stay below the site name
 const corners = Array.from({ length: 8 }, () => new THREE.Vector3());
 
 function screenBox(objs: THREE.Object3D[], cam: THREE.Camera, w: number, h: number, cache: WeakMap<THREE.Object3D, THREE.Box3>) {
-  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, behind = 0, n = 0;
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity, n = 0;
   for (const o of objs) {
     if (!o.visible) continue;
     let lb = cache.get(o);
@@ -42,13 +42,16 @@ function screenBox(objs: THREE.Object3D[], cam: THREE.Camera, w: number, h: numb
     for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) corners[i++].set(x, y, z);
     for (const c of corners) {
       c.applyMatrix4(o.matrixWorld).project(cam);
-      if (c.z > 1) behind++;
+      if (c.z > 1) continue;              // behind the camera: its place on the screen means nothing
       x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y);
       n++;
     }
   }
-  if (!n || behind === n) return null;
-  return { left: ((x0 + 1) / 2) * w, right: ((x1 + 1) / 2) * w, top: ((1 - y1) / 2) * h, bottom: ((1 - y0) / 2) * h };
+  if (!n) return null;
+  // an edge stays at most 60 px outside the screen: near the camera a box grew to over a million px, and painting its
+  // dashed border stopped the page for 100 ms and more
+  const lim = (v: number, max: number) => Math.min(max + 60, Math.max(-60, v));
+  return { left: lim(((x0 + 1) / 2) * w, w), right: lim(((x1 + 1) / 2) * w, w), top: lim(((1 - y1) / 2) * h, h), bottom: lim(((1 - y0) / 2) * h, h) };
 }
 
 export default function Perception({ targets, progress, dark }: { targets: Target[]; progress: React.RefObject<number>; dark: (t: number) => number }) {

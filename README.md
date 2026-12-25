@@ -9,7 +9,7 @@ on screen gets more scroll, so one wheel step moves the scene by about the same 
 drive area (W A S D, a pad on phones) inside a dashed circle; after it, holding W moves on through the story (S goes back); driving out of its circle, or scrolling, plays the way out: the
 camera comes down behind the tank, and the route starts from that same view. The loader is a boot log in the middle.
 
-Order of the main page: start -> P-01 (UR5e) -> P-02 (tank) -> P-03 SENTINEL (3D, night) -> **the flat run** (2D: ST
+Order of the main page: start -> Menlo Research (the Asimov 1 humanoid leaps at the tank, the tank swerves away) -> P-01 (UR5e) -> P-02 (tank) -> P-03 SENTINEL (3D, night) -> **the flat run** (2D: ST
 Engineering) -> back to 3D: P-06 (notes) -> hub. At SENTINEL the tank stops and the camera pulls
 out and up to a fixed sensor camera, the tank small in a wide frame. The drone (spinning props, a lean into each move)
 flies into the frame and hovers between the camera and the tank: DETECTED. From then on the camera only pans, tilts
@@ -48,6 +48,7 @@ then `npx next build` — the static site is written to `out/`.
 | `src/three/CameraRig.tsx` | the camera shot list (tank / world / orbit frames; a "drone" look point, locked, at SENTINEL) and the text-column shift |
 | `src/three/Tank.tsx` | the tank: hero driving and way out, rolling tracks (sag when lifted), rests on the platform/ramp (upper hull of the ground), hangs from the gripper in the carry, burst + wires, part picking, hub driving |
 | `src/three/Ur5eStation.tsx` | UR5e + OnRobot RG2 on level 1: grips the LiDAR base, lifts the tank up the step onto level 2 (IK keys from Blender, `tcpAt(t)`); the step and the level 1 floor; replays |
+| `src/three/Asimov.tsx` | Menlo Research: the Asimov 1 humanoid at full size runs up like a giant, leaps and grabs for the tank with one hand. The scroll plays a baked performance (`public/models/asimov1_keys.json`). Model and poses: `tank-render/scripts/export_asimov.py`, `asimov_poses.py` |
 | `src/three/Drone.tsx`, `droneFlight.ts` | DJI Mini 3 Pro: the flight in, hover and flight off as one function of story time (`droneAt`, also the camera's look point), the lean, the strobe, the spinning props with their blur (parts merged by material) |
 | `src/three/Stations.tsx` | P-06: the notes cloud |
 | `src/components/FlatRun.tsx` | the flat run: the CRT on into the flat ST Engineering waterfall (scroll = signal time), the dive (bend, the burst to the middle, then a zoom that speeds up with each scroll step until the burst's yellow fills the screen), and the hard cut to the 3D day (on to P-06) once the scene has drawn new frames |

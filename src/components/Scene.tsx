@@ -6,6 +6,7 @@ import { PerformanceMonitor, useGLTF } from "@react-three/drei";
 import * as THREE from "three";
 import World from "@/three/World";
 import Tank, { GROUPS, type TankHandle } from "@/three/Tank";
+import Asimov from "@/three/Asimov";
 import Ur5eStation, { type Ur5eHandle } from "@/three/Ur5eStation";
 import Drone, { type DroneHandle } from "@/three/Drone";
 import CameraRig from "@/three/CameraRig";
@@ -19,7 +20,7 @@ import HeroMap from "@/three/beats/HeroMap";
 import PointDissolve from "@/three/PointDissolve";
 import { buildWarp } from "@/three/warp";
 import { sentinelAt } from "@/three/sentinelData";
-import { burst, darkness, T } from "@/three/motion";
+import { ASIMOV, burst, darkness, T } from "@/three/motion";
 import { live, setLive } from "@/three/live";
 import { setDisCut } from "@/three/dissolve";
 
@@ -33,9 +34,11 @@ export type SceneRefs = {
 
 const band = (t: number, a: number, b: number, f = 0.15) => Math.min(1, Math.max(0, (t - a) / f)) * Math.min(1, Math.max(0, (b - t) / f));
 
-function Boxes({ refs, progress }: { refs: SceneRefs; progress: React.RefObject<number> }) {
+function Boxes({ refs, menlo, progress }: { refs: SceneRefs; menlo: React.RefObject<THREE.Object3D[] | null>; progress: React.RefObject<number> }) {
   const targets = useMemo<Target[]>(() => {
     const list: Target[] = [
+      { id: "menlo", objects: () => menlo.current ?? [], label: () => "MENLO / ASIMOV 1",
+        visible: (t) => band(t, ASIMOV.miss - 0.4, ASIMOV.miss + 0.2), pad: 6 },
       // the arm's box sits on the gripper (the part that acts), not on the whole arm
       { id: "arm", objects: () => [refs.arm.current?.gripper].filter(Boolean) as THREE.Object3D[], label: () => "UR5E / ONROBOT RG2",
         visible: (t) => band(t, T.p01Arrive - 0.2, T.arm.around), pad: 10 },
@@ -52,7 +55,7 @@ function Boxes({ refs, progress }: { refs: SceneRefs; progress: React.RefObject<
       visible: (t) => Math.max(0, (burst(t) - 0.75) / 0.25), pad: 4,
     });
     return list;
-  }, [refs]);
+  }, [refs, menlo]);
   const progressRef = progress;
   return <Perception targets={targets} progress={progress} dark={darkness} />;
 }
@@ -128,6 +131,7 @@ export default function Scene({ progress, orbitExtra, refs }: {
   orbitExtra: React.RefObject<number>;
   refs: SceneRefs;
 }) {
+  const menlo = useRef<THREE.Object3D[] | null>(null);
   // pixel density: start at up to 1.25x; drop to 1x when the frame rate falls (a big, sharp screen on a laptop GPU),
   // and go back up when there is room. A steady frame rate matters more than sharpness: a slow 3D view looks like a
   // separate video behind the page.
@@ -175,6 +179,7 @@ export default function Scene({ progress, orbitExtra, refs }: {
         <Tank ref={refs.tank} progress={progress} arm={refs.arm} />
         <HeroMap progress={progress} tank={refs.tank} />
         <PointDissolve progress={progress} tank={refs.tank} />
+        <Asimov ref={menlo} progress={progress} />
         <Ur5eStation ref={refs.arm} progress={progress} />
         <Drone ref={refs.drone} progress={progress} />
         <NotesGraph progress={progress} />
@@ -184,7 +189,7 @@ export default function Scene({ progress, orbitExtra, refs }: {
         <CameraRig progress={progress} orbitExtra={orbitExtra} />
         {/* SENTINEL: motion blur while the drone is in the scene; it draws every frame (priority 1) */}
         <MotionBlur progress={progress} />
-        <Boxes refs={refs} progress={progress} />
+        <Boxes refs={refs} menlo={menlo} progress={progress} />
         {/* beats (creative direction) */}
         <PauseInRun progress={progress} />
         <WarmUp />

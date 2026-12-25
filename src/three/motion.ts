@@ -30,6 +30,7 @@ export type Pose = { x: number; z: number; th: number };
 type Key = {
   t: number; x: number; z: number; th: number;
   via?: boolean;     // a point the drive passes through without a stop (its t is set from the drive's speed profile)
+  v0?: number;       // the speed (m per screen) the drive OUT of this key starts with (default 0)
   launch?: number;   // part of the next drive (or pivot) spent accelerating out of this stop (0..0.5), default 0.32
   brake?: number;    // part of the drive INTO this stop spent braking (0..0.5), default 0.32
   rev?: boolean;     // the drive INTO this key goes backwards
@@ -94,22 +95,25 @@ export function groundY(x: number, z: number) {
 
 // The route. Each comment says what the move means.
 const KEYS: Key[] = [
-  { t: T.cut, x: 0.15, z: 0.0, th: deg(0), launch: 0 },             // 0  after the hero: already driving (same speed)
-  { t: 0, x: 0.7, z: 0.0, th: deg(0), via: true },                   // 1
-  { t: T.p01Arrive, x: 1.9, z: 0.0, th: deg(0), brake: 0.32 },      // 2  P-01: drives to the UR5e and stops
-  { t: T.arm.closed, x: 1.9, z: 0.0, th: deg(0) },                  // 3  ... the arm reaches and closes on the LiDAR base
-  { t: T.arm.place, x: PLACE.x, z: PLACE.z, th: deg(0), carry: true }, // 4  ... lifts the tank up the step onto level 2
-  { t: 4.42, x: PLACE.x, z: PLACE.z, th: deg(0), launch: 0.3 },     // 5  ... lets go; the tank drives on, on level 2
+  { t: T.cut, x: -1.9, z: -2.75, th: deg(0), v0: HERO_OUT_SPEED, launch: 0.2 }, // after the hero: already driving (same speed)
+  { t: 0, x: -1.3, z: -2.75, th: deg(0), via: true },                // MENLO: turns right ...
+  { t: 0, x: -0.62, z: -2.1, th: deg(-84), via: true },              // ... and the Asimov runs up to it like a giant ...
+  { t: 0, x: -0.54, z: -0.72, th: deg(-86), via: true },             // ... it drives straight at it, the Asimov leaps ...
+  { t: 0, x: -0.15, z: -0.08, th: deg(-6), via: true },              // ... and swerves left at the last moment, just past its hand
+  { t: T.p01Arrive, x: 1.9, z: 0.0, th: deg(0), brake: 0.32 },      // P-01: drives to the UR5e and stops
+  { t: T.arm.closed, x: 1.9, z: 0.0, th: deg(0) },                  // ... the arm reaches and closes on the LiDAR base
+  { t: T.arm.place, x: PLACE.x, z: PLACE.z, th: deg(0), carry: true }, // ... lifts the tank up the step onto level 2
+  { t: 4.42, x: PLACE.x, z: PLACE.z, th: deg(0), launch: 0.3 },     // ... lets go; the tank drives on, on level 2
   { t: 0, x: 3.1, z: PLACE.z, th: deg(0), via: true },               // 6
-  { t: T.p02Arrive, x: 3.9, z: 0.3, th: deg(-6), brake: 0.3 },      // 7  P-02
-  { t: T.p02Depart, x: 3.9, z: 0.3, th: deg(-6), launch: 0.3 },     // 8  ... burst, parts back
-  { t: T.sentinelArrive, x: 5.15, z: -0.05, th: deg(-8), brake: 0.4 }, // 9  drives into the night; stops, listens
-  { t: T.flat[0] + 0.15, x: 5.15, z: -0.05, th: deg(-8), launch: 0.4 }, // 10 ... the drone comes, SENTINEL decides
-  { t: T.flat[0] + 0.7, x: 8.4, z: 0.0, th: deg(0), brake: 0.4 },     // 11 (out of sight: the flat run covers the screen)
-  { t: T.notesGo, x: 8.4, z: 0.0, th: deg(0), launch: 0.3 },        // 12 ... it sets off under the colour of the dive
-  { t: 0, x: 10.3, z: -0.58, th: deg(18), via: true },              // 13 on to P-06 ...
-  { t: 0, x: 11.9, z: -1.05, th: deg(22), via: true },              // 14 P-06: through the middle of the notes cloud ...
-  { t: T.hubArrive, x: 13.35, z: 0.0, th: deg(0), brake: 0.42 },    // 15 ... on to the hub: parks at the end of its trail
+  { t: T.p02Arrive, x: 3.9, z: 0.3, th: deg(-6), brake: 0.3 },      // P-02
+  { t: T.p02Depart, x: 3.9, z: 0.3, th: deg(-6), launch: 0.3 },     // ... burst, parts back
+  { t: T.sentinelArrive, x: 5.15, z: -0.05, th: deg(-8), brake: 0.4 }, // drives into the night; stops, listens
+  { t: T.flat[0] + 0.15, x: 5.15, z: -0.05, th: deg(-8), launch: 0.4 }, // ... the drone comes, SENTINEL decides
+  { t: T.flat[0] + 0.7, x: 8.4, z: 0.0, th: deg(0), brake: 0.4 },     // (out of sight: the flat run covers the screen)
+  { t: T.notesGo, x: 8.4, z: 0.0, th: deg(0), launch: 0.3 },        // ... it sets off under the colour of the dive
+  { t: 0, x: 10.3, z: -0.58, th: deg(18), via: true },              // on to P-06 ...
+  { t: 0, x: 11.9, z: -1.05, th: deg(22), via: true },              // P-06: through the middle of the notes cloud ...
+  { t: T.hubArrive, x: 13.35, z: 0.0, th: deg(0), brake: 0.42 },    // ... on to the hub: parks at the end of its trail
   { t: T.end, x: 13.35, z: 0.0, th: deg(0) },                       // 16
 ];
 
@@ -121,11 +125,12 @@ const smooth = (u: number) => { u = clamp01(u); return u * u * (3 - 2 * u); };
 // Speed rises with a smoothstep over `la`, stays at cruise, falls with a smoothstep over `lb` (no jerk at the ends).
 // I(x) = integral of the smoothstep 3x^2 - 2x^3 from 0 to x.
 const I = (x: number) => x * x * x - (x * x * x * x) / 2;
-function profile(u: number, la: number, lb: number) {
-  const vmax = 1 / (1 - (la + lb) / 2);
-  if (u < la) return vmax * la * I(u / la);
+// v0 = the speed at u = 0 (in path lengths per move): a drive can start out of a running one.
+function profile(u: number, la: number, lb: number, v0 = 0) {
+  const vmax = (1 - (la * v0) / 2) / (1 - (la + lb) / 2);
+  if (u < la) return v0 * u + (vmax - v0) * la * I(u / la);
   if (u > 1 - lb) return 1 - vmax * lb * I((1 - u) / lb);
-  return vmax * (la / 2 + (u - la));
+  return (la * v0) / 2 + vmax * (la / 2 + (u - la));
 }
 
 function hermite(p0: number, p1: number, m0: number, m1: number, s: number) {
@@ -134,7 +139,7 @@ function hermite(p0: number, p1: number, m0: number, m1: number, s: number) {
 }
 
 // ---- drives: sampled once, then walked by arc length ----
-type Drive = { a: number; b: number; la: number; lb: number; rev: boolean; xs: Float64Array; zs: Float64Array; ths: Float64Array; arc: Float64Array; L: number };
+type Drive = { a: number; b: number; la: number; lb: number; v0: number; rev: boolean; xs: Float64Array; zs: Float64Array; ths: Float64Array; arc: Float64Array; L: number };
 const SAMPLES = 160;    // per Hermite piece
 
 function buildDrive(a: number, b: number): Drive {
@@ -162,6 +167,7 @@ function buildDrive(a: number, b: number): Drive {
   for (let i = 1; i < ths.length; i++) ths[i] = ths[i - 1] + wrap(ths[i] - ths[i - 1]);   // unwrap
   return {
     a, b, la: KEYS[a].launch ?? 0.32, lb: KEYS[b].brake ?? 0.32, rev,
+    v0: ((KEYS[a].v0 ?? 0) * (KEYS[b].t - KEYS[a].t)) / arc[arc.length - 1],
     xs: Float64Array.from(xs), zs: Float64Array.from(zs), ths: Float64Array.from(ths), arc: Float64Array.from(arc), L: arc[arc.length - 1],
   };
 }
@@ -193,7 +199,7 @@ for (const mv of MOVES) {
     for (let n = 0; n < dr.xs.length; n++) { const d = Math.hypot(dr.xs[n] - k.x, dr.zs[n] - k.z); if (d < bestD) { bestD = d; best = n; } }
     const target = dr.arc[best] / dr.L;
     let lo = 0, hi = 1;
-    for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (profile(m, dr.la, dr.lb) < target) lo = m; else hi = m; }
+    for (let it = 0; it < 40; it++) { const m = (lo + hi) / 2; if (profile(m, dr.la, dr.lb, dr.v0) < target) lo = m; else hi = m; }
     k.t = A.t + (B.t - A.t) * lo;
   }
 }
@@ -218,7 +224,7 @@ export function poseAt(t: number): Pose {
       return { x: a.x, z: a.z, th: a.th + wrap(b.th - a.th) * s };
     }
     const dr = mv.drive;
-    return walk(dr, profile(u, dr.la, dr.lb) * dr.L);
+    return walk(dr, profile(u, dr.la, dr.lb, dr.v0) * dr.L);
   }
   const l = k[k.length - 1];
   return { x: l.x, z: l.z, th: l.th };
@@ -226,12 +232,15 @@ export function poseAt(t: number): Pose {
 
 // station anchors (where things are built), in world coordinates
 export const STATION = {
-  ur5e: KEYS[2],
-  tank: KEYS[7],
-  sentinel: KEYS[9],
-  notes: KEYS[14],
-  hub: KEYS[15],
+  ur5e: KEYS[5],
+  tank: KEYS[10],
+  sentinel: KEYS[12],
+  notes: KEYS[17],
+  hub: KEYS[18],
 };
+
+/** Menlo: where the Asimov lands (it faces the tank as it comes, -z) and when its hand misses the tank. */
+export const ASIMOV = { x: -0.5, z: 0.5, th: Math.PI / 2, miss: KEYS[4].t - 0.06 };
 
 /** Hub: the four destinations, in the bottom row of the screen (left to right). The tank turns to the one the pointer
  *  is on and drives off towards the one clicked (three/Hub.tsx finds the floor point above each option). */

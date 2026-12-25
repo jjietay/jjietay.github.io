@@ -87,7 +87,10 @@ const Ur5eStation = forwardRef<Ur5eHandle, { progress: React.RefObject<number> }
   useFrame(() => {
     if (!j.current.length || !j.current[0]) return;
     const t = progress.current ?? 0;
-    root.current.visible = t > T.cut && t < T.p02Depart;    // later shots look back this way: keep the dark empty
+    // it comes up as the tank leaves the Asimov: before that it would cross behind the Menlo text
+    const k = THREE.MathUtils.smoothstep(t, 1.98, 2.17);
+    root.current.scale.setScalar(Math.max(0.001, k));
+    root.current.visible = k > 0.001 && t < T.p02Depart;    // later shots look back this way: keep the dark empty
     apply(along(SCROLL, t));
   });
 
@@ -108,7 +111,15 @@ const Ur5eStation = forwardRef<Ur5eHandle, { progress: React.RefObject<number> }
 function Step({ progress }: { progress: React.RefObject<number> }) {
   const group = useRef<THREE.Group>(null!);
   // only near P-01: later shots look back this way, and at night the edge drew a stray line across the view
-  useFrame(() => { const t = progress.current ?? 0; group.current.visible = t < T.p02Depart; });
+  const mats = useRef<(THREE.Material | null)[]>([]);
+  const mat = (i: number) => (m: THREE.Material | null) => { mats.current[i] = m; };
+  useFrame(() => {
+    const t = progress.current ?? 0;
+    // it fades in as the tank comes near (always at full height): before that it would run behind the Menlo text
+    const k = THREE.MathUtils.smoothstep(t, 2.12, 2.4);
+    group.current.visible = k > 0.001 && t < T.p02Depart;
+    for (const m of mats.current) if (m) m.opacity = k;
+  });
   const S = STEP, T2 = 0.02, L = 40;                       // it runs on out of sight (it hides after P-02)
   // [x, z, length along x, length along z] of each wall box; each sits just inside level 2, its face on the edge
   const runs: [number, number, number, number][] = [
@@ -153,18 +164,18 @@ function Step({ progress }: { progress: React.RefObject<number> }) {
       {runs.map(([x, z, w, d], i) => (
         <mesh key={i} position={[x, -S.h / 2 - 0.001, z]} receiveShadow>
           <boxGeometry args={[w, S.h - 0.002, d]} />
-          <meshStandardMaterial color="#dcdcd6" roughness={0.9} map={riserTex} />
+          <meshStandardMaterial ref={mat(3 + i)} transparent color="#dcdcd6" roughness={0.9} map={riserTex} />
         </mesh>
       ))}
       <line>
         <primitive object={edge} attach="geometry" />
-        <lineBasicMaterial color="#5c5c58" />
+        <lineBasicMaterial ref={mat(6)} transparent color="#5c5c58" />
       </line>
       {/* the wall's shadow on level 1, the whole way along, so level 2 reads as a raised platform */}
       {foot.map(([x, z, w, d, rot], i) => (
         <mesh key={`f${i}`} position={[x, -S.h + 0.0008, z]} rotation={[-Math.PI / 2, 0, rot]} renderOrder={1}>
           <planeGeometry args={[w, d]} />
-          <meshBasicMaterial map={footTex} transparent depthWrite={false} toneMapped={false} />
+          <meshBasicMaterial ref={mat(i)} map={footTex} transparent depthWrite={false} toneMapped={false} />
         </mesh>
       ))}
     </group>
@@ -175,7 +186,7 @@ function Step({ progress }: { progress: React.RefObject<number> }) {
  *  wide shot at SENTINEL looks back this way). */
 function BaseShadow({ progress }: { progress: React.RefObject<number> }) {
   const mesh = useRef<THREE.Mesh>(null!);
-  useFrame(() => { const t = progress.current ?? 0; mesh.current.visible = t < T.p02Depart; });
+  useFrame(() => { const t = progress.current ?? 0; mesh.current.visible = t > 2.1 && t < T.p02Depart; });
   const tex = useMemo(() => {
     if (typeof document === "undefined") return null;
     const c = document.createElement("canvas"); c.width = c.height = 128;

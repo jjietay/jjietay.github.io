@@ -19,7 +19,13 @@ export const TOTAL_SCREENS = 18;
 export const sections: Section[] = [
   { id: "hero", from: 0, to: 1 },
   {
-    id: "p01", from: 1.25, to: 4.75, label: "UR5E / RG2 / 0.98",
+    id: "menlo", from: 1.45, to: 2.3, label: "ASIMOV 1",
+    meta: "Experience / Dec 2026 – now", title: "Menlo Research",
+    text: "Humanoid robotics intern. I built the control stack for a 6-DOF robot arm from scratch: a 200 Hz CAN loop, inverse kinematics, teleoperation and a web UI. I also train a humanoid walking policy to walk straighter in simulation.",
+    tags: ["Python", "CAN", "MuJoCo", "Isaac Lab", "PPO"],
+  },
+  {
+    id: "p01", from: 2.3, to: 4.75, label: "UR5E / RG2 / 0.98",
     meta: "P-01 / UR5e / Aug 2026 – now", title: "Modular vs end-to-end VLA",
     text: "For my NTU final year project, I compare two ways to control a UR5e. One is a modular pipeline with OWLv2 and an LLM planner. The other is an end-to-end SmolVLA policy. Both use the same speech input, robot control, camera and safety checks.",
     tags: ["LeRobot", "SmolVLA", "OWLv2", "Claude API", "RealSense", "UR5e"],

@@ -6,7 +6,7 @@
 // on as ST, the dive).
 // The flat run (T.flat[0] .. T.runCut) shows no 3D: there the weight is 1 plus its own moments (the tank moves on out
 // of sight).
-import { routeRate, T } from "./motion";
+import { ASIMOV, routeRate, T } from "./motion";
 import { shotRate } from "./CameraRig";
 import type { Warp } from "./scrollmap";
 
@@ -22,6 +22,14 @@ const DWELL: [number, number, number][] = [
   [T.dive[0], T.dive[1], 1.0],             // the dive: one even stretch (the zoom's own curve speeds it up: no kink)
 ];
 
+/** Menlo: extra scroll for the Asimov's leap, and most for the two camera turns round it (it comes into the frame; the
+ *  tank swerves away). Soft bells, so the scene's speed never changes at once. Tuned on the screen: its head, hands and
+ *  feet move at most about 8 px for 10 px of scroll. */
+function menlo(t: number) {
+  const bell = (at: number, width: number) => Math.exp(-0.5 * ((t - at) / width) ** 2), s = t - ASIMOV.miss;
+  return 3.5 / ((1 + Math.exp(-(s + 0.45) / 0.03)) * (1 + Math.exp((s - 0.2) / 0.03))) + 20 * bell(ASIMOV.miss - 0.385, 0.03) + 24 * bell(ASIMOV.miss + 0.08, 0.035);
+}
+
 export function buildWarp(): Warp {
   const dt = 0.01, n = Math.ceil(T.end / dt) + 1;
   const ts = new Float32Array(n), ss = new Float32Array(n);
@@ -34,6 +42,7 @@ export function buildWarp(): Warp {
     ts[i] = t; ss[i] = s;
     let w = t > T.flat[0] && t < T.runCut ? 1 : t > T.cut + 0.03 ? weight(t) : t > T.heroOut ? wOut : 1;
     for (const [a, b, k] of DWELL) if (t > a && t < b) w += k;
+    w += menlo(t);
     s += w * dt;
   }
   return { t: ts, s: ss, total: s };

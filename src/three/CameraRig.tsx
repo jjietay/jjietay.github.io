@@ -1,6 +1,7 @@
 "use client";
 // The camera shot list. Each shot key gives the camera position and the point it looks at, in one of three frames:
 //   "tank":  tank-local (x forward, y up, z to the tank's right): the camera rides with the tank
+//   "trail": like "tank", but the camera turns a little later than the tank, so a turn of the tank shows
 //   "world": fixed in the world: reveals, crane moves, tracking past a wall
 //   "orbit": [angle (deg, 0 = in front), radius, height] around the tank: the P-02 turn
 // and the look point can also be in the frame "drone": an offset from the SENTINEL drone (droneFlight.ts). There the
@@ -9,15 +10,16 @@
 // Between keys the camera eases; on top of that a damped follow removes jitter. While a text panel is on screen the
 // view is shifted so the subject sits in columns 5-12 (desktop) or in the top half (phone); "lift" also moves it up
 // (desktop).
-import { useEffect, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { burst, CHASE, groundY, HERO, PLACE, poseAt, STATION, STEP, T } from "./motion";
+import { ASIMOV, burst, CHASE, groundY, HERO, PLACE, poseAt, STATION, STEP, T } from "./motion";
 import { live } from "./live";
+import play from "../../public/models/asimov1_keys.json";
 import { cs, droneAt, SENSOR_CAM } from "./droneFlight";
 
-type Frame = "tank" | "world" | "orbit";
-type Shot = { t: number; f: Frame; p: [number, number, number]; lf?: "tank" | "world" | "drone"; l: [number, number, number]; fov: number; shift: number; lift?: number; lookPow?: number };
+type Frame = "tank" | "trail" | "world" | "orbit";
+type Shot = { t: number; f: Frame; p: [number, number, number]; lf?: "tank" | "trail" | "world" | "drone"; l: [number, number, number]; fov: number; shift: number; lift?: number; lookPow?: number };
 
 const SC = SENSOR_CAM.toArray() as [number, number, number];
 // SENTINEL: while the camera rises it already pans to the right, towards the side the drone comes from (azimuth from
@@ -34,9 +36,18 @@ export const SHOTS: Shot[] = [
   { t: T.cut - 0.001, f: "world", p: [HERO.x, 3.4, HERO.z + 0.02], lf: "world", l: [HERO.x, 0, HERO.z], fov: 30, shift: 0 },
   // the route starts in the same view the hero's way out ends in: low behind the driving tank
   { t: T.cut, f: "tank", p: CHASE.p, l: CHASE.l, fov: CHASE.fov, shift: 0 },
-  { t: 1.25, f: "tank", p: [-0.6, 0.34, 0.12], l: [0.6, 0.05, 0], fov: 34, shift: 0.08 },
-  // it moves: low at its side as it drives past
-  { t: 1.75, f: "world", p: [0.9, 0.26, 0.95], lf: "tank", l: [0.15, 0.06, 0], fov: 32, shift: 0.16 },
+  // MENLO - third person behind the tank, down at the floor and looking up: the Asimov runs up like a giant in a film,
+  // leaps and grabs for the tank with one hand (JJ). It comes and goes on the right, so it never stands behind the
+  // text. The camera passes the lunge on the far side of the hand, then rises again
+  { t: 1.22, f: "trail", p: [-0.75, 0.32, 0], lf: "trail", l: [0.5, 0.07, 0], fov: 38, shift: 0.08 },
+  { t: ASIMOV.miss - 0.4, f: "trail", p: [-0.85, 0.1, 0.06], lf: "trail", l: [0.9, 0.3, 0.12], fov: 44, shift: 0.15 },
+  { t: ASIMOV.miss - 0.28, f: "trail", p: [-0.84, 0.05, 0.14], lf: "world", l: [ASIMOV.x + 0.08, 0.42, ASIMOV.z + 0.8], fov: 40, shift: 0.16 },
+  { t: ASIMOV.miss - 0.1, f: "trail", p: [-0.8, 0.04, 0.18], lf: "world", l: [ASIMOV.x + 0.08, 0.44, ASIMOV.z], fov: 42, shift: 0.16 },
+  { t: ASIMOV.miss + 0.03, f: "trail", p: [-0.85, 0.06, 0.02], lf: "world", l: [ASIMOV.x + 0.16, 0.22, ASIMOV.z - 0.3], fov: 46, shift: 0.16 },
+  { t: ASIMOV.miss + 0.17, f: "trail", p: [-0.85, 0.26, -0.1], lf: "trail", l: [0.65, 0.12, 0.04], fov: 42, shift: 0.17 },
+  { t: 2.17, f: "trail", p: [-0.85, 0.42, 0.05], lf: "trail", l: [0.6, 0.1, 0], fov: 36, shift: 0.17 },
+  // ... and swings out round the tank's right side, so the way to P-01 stays clear of the arm and keeps the tank in view
+  { t: 2.42, f: "world", p: [U.x - 0.55, 0.62, U.z + 1.35], lf: "world", l: [U.x + 0.1, 0.2, U.z - 0.05], fov: 36, shift: 0.17 },
   // P-01 - crane up: the arm and the tank in one frame, the tank stops beside it
   { t: 2.62, f: "world", p: [U.x + 0.95, 0.8, U.z + 1.25], lf: "world", l: [U.x + 0.3, 0.28, U.z - 0.15], fov: 34, shift: 0.17 },
   { t: 2.98, f: "tank", p: [0.36, 0.26, 0.4], l: [0.06, 0.15, -0.02], fov: 30, shift: 0.17 },      // the reach
@@ -93,7 +104,8 @@ const OFF = new THREE.Vector3();
 function toWorld(frame: Frame | "drone", v: [number, number, number], t: number, out: THREE.Vector3) {
   if (frame === "world") return out.set(...v);
   if (frame === "drone") return droneAt(t, clock, out).p.add(OFF.set(...v));
-  const pose = t >= T.hubArrive ? live.hubPose : poseAt(t);   // at the hub the visitor drives: ride on the real tank
+  const pose = t >= T.hubArrive ? live.hubPose : { ...poseAt(t) };   // at the hub the visitor drives: ride on the real tank
+  if (frame === "trail") { let th = 0; for (let i = 0; i < 8; i++) th += poseAt(t - i * 0.025).th / 8; pose.th = th; }
   tankMat.compose(new THREE.Vector3(pose.x, groundY(pose.x, pose.z), pose.z), tmpQ.setFromAxisAngle(Y, pose.th), new THREE.Vector3(1, 1, 1));
   if (frame === "orbit") {
     const a = (v[0] * Math.PI) / 180;
@@ -143,6 +155,7 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
   const { camera, size } = useThree();
   const cur = useRef<{ pos: THREE.Vector3; look: THREE.Vector3; up: THREE.Vector3; fov: number; shift: number; lift: number } | null>(null);
   const prev = useRef(0);
+  const calm = useMemo(() => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches, []);
   // phone: top of the P-02 text panel (fixed at the bottom; its height depends on the text), measured on resize
   const p02Top = useRef(0);
   // phone start screen: the free band between the title (sticky: its css top + height) and the joystick (fixed)
@@ -160,6 +173,11 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
     const t = progress.current ?? 0;
     clock = state.clock.elapsedTime;                          // the same clock as Drone.tsx in this frame
     const want = { ...shotAt(t), up: new THREE.Vector3(0, 1, 0) };
+    // the giant's steps shake the floor camera a little, more as it comes near
+    for (const [i, l] of play.lands.entries()) {
+      const u = t - ASIMOV.miss - l;
+      if (u > 0 && u < 0.08 && !calm) want.pos.y += 0.004 * (i + 1) * Math.exp(-u / 0.018) * Math.sin(u * 260);
+    }
     let heroTop = 0;                                          // 1 while the hero's top view is on screen
     if (t < T.cut) {
       // HERO: straight down on the map. On the way out (T.heroOut .. T.cut) the map first turns so the tank points up
@@ -192,7 +210,8 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
     // phone: the portrait view is narrow, so a look point ahead of the subject puts the tank at the screen edge;
     // pull the look point part of the way to the tank (desktop keeps the shot as written)
     const lock = droneLock(t);
-    if (size.width < 720 && t >= T.cut) { const pose = poseAt(t); want.look.lerp(new THREE.Vector3(pose.x, 0.08, pose.z), (0.6 - 0.25 * burst(t)) * (1 - lock)); }   // (0.35 in P-02's burst: its fit below was measured with it)
+    const up = THREE.MathUtils.smoothstep(t, 1.3, 1.5) * (1 - THREE.MathUtils.smoothstep(t, ASIMOV.miss, ASIMOV.miss + 0.12));   // (Menlo: the Asimov is the subject)
+    if (size.width < 720 && t >= T.cut) { const pose = poseAt(t); want.look.lerp(new THREE.Vector3(pose.x, 0.08, pose.z), (0.6 - 0.25 * burst(t)) * (1 - lock) * (1 - 0.75 * up)); }   // (0.35 in P-02's burst: its fit below was measured with it)
     // narrow screens: step back on the hero area, and at the hub so the tank fits above the options
     // (phone start screen: the circle's size fits the band between the title and the joystick, 36 px clear of each)
     const band = size.width < 720 && heroTop > 0 ? heroBand.current : null;
@@ -208,7 +227,7 @@ export default function CameraRig({ progress, orbitExtra }: { progress: React.Re
     // edges); eased in after the hero, and handed over to the P-02 fit, SENTINEL's drone lock and the hub's own step back
     if (size.width < 720 && t > T.cut) {
       const hubU = THREE.MathUtils.clamp((t - (T.hubArrive - 0.4)) / 0.4, 0, 1);
-      const f = 0.3 * THREE.MathUtils.smoothstep(t, T.cut, 1.4) * (1 - lock) * (1 - hubU) * (1 - burst(t));
+      const f = 0.3 * THREE.MathUtils.smoothstep(t, T.cut, 1.4) * (1 - lock) * (1 - hubU) * (1 - burst(t)) * (1 - up);
       want.pos.sub(want.look).multiplyScalar(1 + f).add(want.look);
     }
     // phone, P-02 exploded view: step back until the parts fit between the top bar (44 px) and the text panel. At full

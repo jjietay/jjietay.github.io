@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { Environment, Lightformer } from "@react-three/drei";
 import * as THREE from "three";
-import { darkness, poseAt, STEP, T } from "./motion";
+import { ASIMOV, darkness, poseAt, STEP, T } from "./motion";
 import { live } from "./live";
 
 const DAY = new THREE.Color("#f6f6f3"), NIGHT = new THREE.Color("#0b0b0c");
@@ -49,6 +49,10 @@ export default function World({ progress }: { progress: React.RefObject<number> 
       // the light turns with the tank's heading (the start heading is pi / 2): at the end of the way out it sits where
       // the route has it for a tank at heading 0
       turn = Math.PI / 2 + Math.atan2(Math.sin(h.th - Math.PI / 2), Math.cos(h.th - Math.PI / 2)) * a;
+    }
+    else {                                                  // Menlo: between the tank and the Asimov, so both have their shadow
+      const k = 0.5 * THREE.MathUtils.smoothstep(t, 1.1, 1.3) * (1 - THREE.MathUtils.smoothstep(t, ASIMOV.miss + 0.1, ASIMOV.miss + 0.4));
+      q = { x: q.x + (ASIMOV.x - q.x) * k, z: q.z + (ASIMOV.z + 0.6 - q.z) * k };
     }
     target.position.set(q.x, 0, q.z);
     const sunOff = new THREE.Vector3(0.9, 3.6, 0.7).applyAxisAngle(UP, turn);   // high sun: short shadows
