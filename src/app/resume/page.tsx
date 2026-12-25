@@ -7,7 +7,7 @@ import "../pages.css";
 
 export const metadata: Metadata = {
   title: "Resume / Juen Jie Tay",
-  description: "Resume of Juen Jie Tay: robotics, embodied AI and computer vision. Final-year EEE student at NTU.",
+  description: "Resume of Juen Jie Tay: robotics, embodied AI and robot control. Final-year EEE student at NTU.",
 };
 
 type Item = { title: string; org: string; when: string; points: string[] };

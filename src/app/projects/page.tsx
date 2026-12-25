@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Shell, { PageHead } from "@/components/pages/Shell";
 import ProjectIndex, { type Entry } from "@/components/pages/ProjectIndex";
-import { experience, projects } from "@/content/site";
+import { experience, menlo, projects } from "@/content/site";
 import "../pages.css";
 
 export const metadata: Metadata = {
@@ -23,8 +23,15 @@ const work: Entry = {
   links: [],
 };
 
-// newest first: the final year project, then the internship, then the other projects
-const entries = [rows[0], work, ...rows.slice(1)];
+const menloWork: Entry = {
+  id: "E-02", kind: "Internship", when: menlo.when, title: `${menlo.role}, Menlo Research`,
+  text: menlo.summary,
+  stack: ["Python", "CAN", "MuJoCo", "Isaac Lab", "PPO"],
+  links: [],
+};
+
+// newest first: Menlo, the final year project, ST Engineering, then the other projects
+const entries = [menloWork, rows[0], work, ...rows.slice(1)];
 
 export default function ProjectsPage() {
   return (

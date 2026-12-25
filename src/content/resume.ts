@@ -1,14 +1,26 @@
 // Taken from Documents/Work/Resume/Juen_Jie_Tay_Resume.docx.
 export const resume = {
-  headline: "Robotics, embodied AI and computer vision",
-  profile: "I am a final-year EEE student at NTU. I graduate in May 2027 and focus on [[embodied AI and robotics]]. My experience includes ROS 2 robot development, a UR5e manipulation final year project, and RF deep learning and CPU edge deployment at ST Engineering.",
+  headline: "Robotics, embodied AI and robot control",
+  profile: "I am a final-year EEE student at NTU. I graduate in May 2027 and focus on [[embodied AI and robotics]]. My experience includes robot arm control and humanoid locomotion at Menlo Research, a UR5e manipulation final year project, and edge AI at ST Engineering.",
   skills: [
     ["Languages", "Python, C++"],
-    ["ML", "PyTorch, LeRobot, Hugging Face Transformers, Claude API, faster-whisper, ONNX, OpenVINO"],
+    ["ML", "PyTorch, Isaac Lab, LeRobot, Hugging Face Transformers, Claude API, faster-whisper, ONNX, OpenVINO"],
     ["Robotics", "ROS 2, Nav2, SLAM Toolbox, robot_localization (EKF), micro-ROS, MuJoCo, Foxglove, UR5e, RealSense"],
     ["Signal processing and tools", "DSP (STFT), USRP SDR, HDF5, Zarr, CMake, Git, Linux, uv, pytest, Sphinx"],
   ],
   experience: [
+    {
+      title: "Humanoid Robotics Intern",
+      org: "Menlo Research, Singapore",
+      when: "Dec 2026 – now",
+      points: [
+        "Built a Python [[control stack for a 6-DOF arm]] from scratch: 200 Hz CAN loop, inverse kinematics, teleoperation and web UI.",
+        "Added gravity, friction and torque-ripple compensation, plus hand guiding, for smooth low-speed motion.",
+        "Built safety handling for stalls, workspace limits and power loss, with [[more than 250 automated tests]].",
+        "Traced a power-on jerk to stale commands in the CAN queue and fixed it.",
+        "Fine-tuned a humanoid walking policy with PPO in Isaac Lab, with a new reward that makes it walk straighter in simulation.",
+      ],
+    },
     {
       title: "Edge AI and Computer Vision Intern",
       org: "ST Engineering, Singapore",
@@ -30,6 +42,16 @@ export const resume = {
         "Designed a [[UR5e comparison]] between a modular OWLv2 and LLM pipeline and an end-to-end SmolVLA policy. Both use shared speech input, robot control, camera access and safety checks.",
         "Implementing command clarification, motion safety checks and failure tracing for the modular pipeline. Integrated SmolVLA through LeRobot, with [[more than 230 unit tests]] across the project.",
         "Built an evaluation suite of 5 task tiers (pick-and-place, pouring, ambiguity, changing world state and generalisation) with 20 seeded layouts per tier and held-out phrasings, frozen before tuning either pipeline.",
+      ],
+    },
+    {
+      title: "SENTINEL: Multimodal LLM for Drone Detection",
+      org: "Qwen3-VL, PyTorch, CLAP. NTU team project of six",
+      when: "Oct – Nov 2026",
+      points: [
+        "Designed the fusion architecture for frozen Qwen3-VL. [[Sensor dropout]] raised missing-sensor F1 from 0.64 to 0.84.",
+        "Built the inference pipeline for any sensor subset, with 4-bit Qwen3-VL on a laptop GPU.",
+        "Tested on two external datasets and found high false-alarm rates at new sites despite 0.96 macro-F1 in-domain.",
       ],
     },
     {
@@ -56,8 +78,8 @@ export const resume = {
     when: "May 2027, expected",
     points: [
       "Specialisation: Data Analysis and Machine Learning.",
-      "AI and robotics coursework: Multimodal Large Language Models, Computer Vision, Pattern Recognition and Machine Learning, Robotics and Automation, and Natural Language Processing.",
-      "Selected results: Enhanced Professional Internship A+, Modelling and Control A, Signals and Systems A-, Engineering Electromagnetics A-.",
+      "AY2026/27 Semester 1 GPA: 5.00/5.00, on track for Dean’s List AY2026/27.",
+      "AI and robotics coursework: Robotics and Automation (A+), Multimodal Large Language Models (A+), Natural Language Processing (A+), Image Processing and Computer Vision (A), Modelling and Control (A), Enhanced Professional Internship (A+).",
     ],
   },
   more: [
