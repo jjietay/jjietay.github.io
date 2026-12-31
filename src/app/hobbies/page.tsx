@@ -172,14 +172,14 @@ export default function HobbiesPage() {
         i={3}
         text={
           <>
-            <p className="sk-lead">I worked as a freelance photographer and videographer from August 2024 to January 2026.</p>
+            <p className="sk-lead">I work as a freelance photographer and videographer since August 2024.</p>
             <p>Four clients hired me for repeat shoots. I photographed merchandise and partner portraits across six shoots for Pacific Licensing Studio, product scenes for Ye Traditions, product and studio lifestyle campaigns for YERA, and opening day and gala dinner events for the Asian Business Case Competition.</p>
             <p>I also shot menu photos for The Acai Spot, corporate gift sets for Gifting &amp; Co, weddings and ROM ceremonies, family portraits, a 70-second intro film for Atelier Vanda, and street photos in Singapore.</p>
             <p className="mono sk-link"><a className="btn-inv" href="/creative">See photos and film on Creative →</a></p>
           </>
         }
         facts={[
-          { k: "Logged shoots", v: "17+", sub: "Aug 2024 – Jan 2026" },
+          { k: "Logged shoots", v: "17+", sub: "Since Aug 2024" },
           { k: "Repeat clients", v: 4, sub: "Up to 6 shoots each" },
           { k: "Hours on set", v: "56+", sub: "Logged sessions" },
           { k: "Frames shot", v: "6,300+", sub: "800+ edited" },

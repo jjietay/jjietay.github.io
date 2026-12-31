@@ -9,8 +9,21 @@ import "../pages.css";
 import "../creative.css";
 
 export const metadata: Metadata = {
-  title: "Creative / Juen Jie Tay",
+  title: "Creative",
   description: "Photo and video by Juen Jie Tay: weddings, brands, events and the street in Singapore.",
+  openGraph: {
+    type: "website",
+    url: "/creative/",
+    title: "Creative / Juen Jie Tay",
+    description: "Food, product, brand, and event photography in Singapore.",
+    images: ["/photos/client/acai-spot/03.webp"],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Creative / Juen Jie Tay",
+    description: "Food, product, brand, and event photography in Singapore.",
+    images: ["/photos/client/acai-spot/03.webp"],
+  },
 };
 
 const thumb = (src: string) => src.replace("/photos/", "/photos/thumb/");
@@ -111,7 +124,7 @@ export default function CreativePage() {
           title="Creative"
           lead={
             <>
-              <p>Freelance photo and video for weddings, brands and events, Aug&nbsp;2024 – Jan&nbsp;2026.</p>
+              <p>Freelance photo and video in Singapore for food, product, brand, and event shoots. Open for bookings — DM @jjietay or email <a href="mailto:tayjuenjie.tjj@gmail.com">tayjuenjie.tjj@gmail.com</a>.</p>
               {/* (no break inside one fact: no-break spaces) */}
               <p className="mono cr-facts">
                 {[`${shoots.length} client sets`, `${clientCount} client photos`, `${street.length} street photos`, "1 film"]
