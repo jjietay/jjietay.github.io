@@ -124,7 +124,7 @@ export default function CreativePage() {
           title="Creative"
           lead={
             <>
-              <p>Freelance photo and video in Singapore for food, product, brand, and event shoots. Open for bookings — DM @jjietay or email <a href="mailto:tayjuenjie.tjj@gmail.com">tayjuenjie.tjj@gmail.com</a>.</p>
+              <p>Freelance photo and video in Singapore for food, product, brand, and event shoots. Open for bookings: DM @jjietay or email <a href="mailto:tayjuenjie.tjj@gmail.com">tayjuenjie.tjj@gmail.com</a>.</p>
               {/* (no break inside one fact: no-break spaces) */}
               <p className="mono cr-facts">
                 {[`${shoots.length} client sets`, `${clientCount} client photos`, `${street.length} street photos`, "1 film"]
