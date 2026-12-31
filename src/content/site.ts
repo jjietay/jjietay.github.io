@@ -103,7 +103,7 @@ export const projects: Project[] = [
 export const menlo = {
   role: "Humanoid Robotics Intern",
   org: "Menlo Research, Singapore",
-  when: "Dec 2026 – now",
+  when: "Dec 2026",
   summary: "Built a [[control stack for a 6-DOF robot arm]] from scratch: 200 Hz CAN loop, inverse kinematics, teleoperation and web UI. Fine-tuned a humanoid walking policy to walk straighter in simulation.",
 };
 

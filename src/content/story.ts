@@ -20,7 +20,7 @@ export const sections: Section[] = [
   { id: "hero", from: 0, to: 1 },
   {
     id: "menlo", from: 1.45, to: 2.3, label: "ASIMOV 1",
-    meta: "Experience / Dec 2026 – now", title: "Menlo Research",
+    meta: "Experience / Dec 2026", title: "Menlo Research",
     text: "Humanoid robotics intern. I built the control stack for a 6-DOF robot arm from scratch: a 200 Hz CAN loop, inverse kinematics, teleoperation and a web UI. I also train a humanoid walking policy to walk straighter in simulation.",
     tags: ["Python", "CAN", "MuJoCo", "Isaac Lab", "PPO"],
   },

@@ -12,7 +12,7 @@ export const resume = {
     {
       title: "Humanoid Robotics Intern",
       org: "Menlo Research, Singapore",
-      when: "Dec 2026 – now",
+      when: "Dec 2026",
       points: [
         "Built a Python [[control stack for a 6-DOF arm]] from scratch: 200 Hz CAN loop, inverse kinematics, teleoperation and web UI.",
         "Added gravity, friction and torque-ripple compensation, plus hand guiding, for smooth low-speed motion.",
